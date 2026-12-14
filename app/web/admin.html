@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>使用统计 · 埋点数据查询终端</title>
+    <title>来查 · 后台统计</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/laicha.svg">
     <script src="/assets/date-range-picker.js"></script>
     <style>
       :root{--void:#070908;--surface:#0b0e0c;--ink:#f0f2ec;--soft:#b7bdb5;--muted:#727a73;--line:#252a26;--line-strong:#3b423c;--mint:#9bf2c7;--amber:#f2c36b;--danger:#ff8c82;--mono:"Cascadia Code","IBM Plex Mono",Consolas,monospace;--display:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif}
@@ -24,7 +25,7 @@
   </head>
   <body>
     <main class="shell">
-      <nav class="topbar"><div class="brand">MARK / EVENT OPS</div><div class="spacer"></div><span class="chip" id="userChip">USER · —</span><a class="switch-link" href="/">←　返回查询</a><button class="chip" id="logout">退出</button></nav>
+      <nav class="topbar"><div class="brand"><img src="/assets/laicha.svg" width="24" height="24" alt="" style="vertical-align:middle"> 来查</div><div class="spacer"></div><span class="chip" id="userChip">USER · —</span><a class="switch-link" href="/">←　返回查询</a><button class="chip" id="logout">退出</button></nav>
       <header class="intro"><div><div class="kicker">Usage intelligence</div><h1>人员使用统计</h1></div><p>按日期审阅人员活跃、查询、导出与资源预算。</p></header>
       <section class="kpis"><div class="kpi"><span>ACTIVE USERS</span><strong id="userCount">—</strong></div><div class="kpi"><span>PAGE VIEWS</span><strong id="pageViews">—</strong></div><div class="kpi"><span>QUERY SUBMISSIONS</span><strong id="queryCount">—</strong></div><div class="kpi"><span>COST ESTIMATES</span><strong id="estimateCount">—</strong></div><div class="kpi"><span>EXPORTS</span><strong id="exportCount">—</strong></div><div class="kpi money-limit"><div><span>CONSUMED CNY</span><strong id="totalAmount">—</strong></div><form hidden class="limit-form" id="limitForm"><label for="dailyLimit">DAILY / USER LIMIT</label><div class="limit-row"><input id="dailyLimit" type="number" min="0" max="1000000000" step="0.0001" required /><button type="submit">保存</button></div><span class="limit-help" id="limitState">0 表示不限制</span></form></div></section>
       <section class="panel"><header class="panel-head chart-head"><strong>User waterfall</strong><span>人员指标排名</span><div class="metric-tabs" role="group" aria-label="排名指标"><button type="button" data-metric="active_days" aria-pressed="true">活跃天数</button><button type="button" data-metric="query_count" aria-pressed="false">查询次数</button><button type="button" data-metric="consumed_amount_cny" aria-pressed="false">金额消耗</button></div><div class="range-tools push"><date-range-picker id="adminDateRange" aria-label="统计日期范围"></date-range-picker><button id="applyRange" type="button">应用筛选</button></div></header><div class="panel-body"><div id="waterfall"></div></div></section>

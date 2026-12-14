@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="埋点数据自助拉取工具", version="0.1.8", lifespan=lifespan)
+    app = FastAPI(title="来查", version="0.1.9", lifespan=lifespan)
     app.include_router(auth_router)
     app.include_router(usage_router)
     app.include_router(router)
@@ -44,6 +44,10 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(Path(__file__).parent / "web" / "index.html")
+
+    @app.get("/assets/laicha.svg", include_in_schema=False)
+    def tab_icon() -> FileResponse:
+        return FileResponse(Path(__file__).parent / "web" / "laicha.svg", media_type="image/svg+xml")
 
     @app.get("/assets/date-range-picker.js", include_in_schema=False)
     def date_range_picker_asset() -> FileResponse:
