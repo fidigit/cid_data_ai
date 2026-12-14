@@ -124,6 +124,24 @@ def test_admin_usage_counts_submitted_queries_and_limits_filter_history() -> Non
         assert "COUNT" in aggregate_sql.upper()
 
 
+def test_mcp_job_counts_for_employee_but_not_as_a_visit_or_export():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        db.add(UserAccount(username="employee", password_hash="unused", role=UserRole.MEMBER))
+        db.commit()
+        for source in ("web", "web", "mcp"):
+            create_job(db, source=source, requester_id="employee", requester_name=None,
+                       requester_ip=None, raw_question="90056", event_code="90056",
+                       partition_start="20261210", partition_end="20261210", days=1,
+                       estimated_amount_cny=0)
+        for _ in range(2):
+            report = build_admin_usage_report(db)
+            row = report["users"][0]
+            assert (row["query_count"], row["page_views"], row["export_count"]) == (3, 0, 0)
+            assert sorted(q["source"] for q in report["recent_queries"]) == ["mcp", "web", "web"]
+
+
 def test_daily_budget_applies_to_every_role() -> None:
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool

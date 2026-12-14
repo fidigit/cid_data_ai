@@ -55,6 +55,7 @@ class RecentVisitRow(BaseModel):
 
 
 class RecentQueryRow(BaseModel):
+    source: str
     job_id: str
     username: str
     created_at: datetime
@@ -72,6 +73,8 @@ class RecentQueryRow(BaseModel):
 
 
 class AdminUsageResponse(BaseModel):
+    viewer: str
+    can_manage: bool
     generated_at: datetime
     daily_user_limit_cny: float
     users: list[UsageUserRow]
@@ -126,7 +129,7 @@ def update_visit(
 
 @router.get("/admin/usage", response_model=AdminUsageResponse)
 def admin_usage(
-    _: SessionPrincipal = Depends(require_superadmin),
+    principal: SessionPrincipal = Depends(get_current_user),
     db: Session = Depends(get_db),
     limit: int = Query(default=100, ge=1, le=500),
     query_limit: int = Query(default=100, ge=1, le=1000),
@@ -139,7 +142,8 @@ def admin_usage(
     selected_start = start_date or (selected_end - timedelta(days=29))
     if selected_start > selected_end:
         raise HTTPException(status_code=422, detail="开始日期不能晚于结束日期。")
-    return AdminUsageResponse.model_validate(
+    report = AdminUsageResponse.model_validate(
+        dict(viewer=principal.username, can_manage=principal.is_superadmin, **
         build_admin_usage_report(
             db,
             recent_limit=limit,
@@ -148,13 +152,16 @@ def admin_usage(
             end_date=selected_end,
             timezone=settings.timezone,
         )
-    )
+        ))
+    if not principal.is_superadmin:
+        report.recent_visits = []
+    return report
 
 
 @router.get("/admin/queries/{job_id}/sql", response_model=QuerySqlResponse)
 def admin_query_sql(
     job_id: str,
-    _: SessionPrincipal = Depends(require_superadmin),
+    _: SessionPrincipal = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> QuerySqlResponse:
     try:

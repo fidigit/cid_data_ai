@@ -1401,6 +1401,7 @@
     @media(max-width:760px){.client-filters {grid-template-columns:1fr;}.value-options {grid-template-columns:repeat(5,minmax(0,1fr));}}
     @media(max-width:420px){.value-options{gap:4px;}.value-tile button[data-value]{font-size:9px;}}
     @media(max-width:480px){#valueFilterDialog {padding:16px;}.condition-row {grid-template-columns:112px minmax(0,1fr) 30px;gap:6px;}#valueFilterDialog select,#valueFilterDialog input {padding:9px 6px;}#valueFilterDialog footer button {padding:0 10px;}}
+      .topbar .switch-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;margin-left:10px;color:#9bf2c7;border:1px solid #52856c;background:#10241b;border-radius:3px;text-decoration:none;font:12px Consolas,monospace;white-space:nowrap}.switch-link:hover,.switch-link:focus-visible{background:#9bf2c7;color:#08120d}.topbar{flex-wrap:wrap}.topbar #userChip{display:inline-flex}.topbar button.chip{background:none;color:inherit;cursor:pointer}.limit-form[hidden],section[hidden]{display:none!important}
   </style>
   </head>
   <body>
@@ -1424,13 +1425,11 @@
         <div class="brand">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           MAXCOMPUTE EVENT INTELLIGENCE
-          <small style="font-weight:normal; opacity:.7">v0.1.7</small>
+          <small style="font-weight:normal; opacity:.7">v0.1.8</small>
         </div>
         <div class="topbar-spacer"></div>
-        <span class="status-chip">ENV · PROD</span>
-        <span class="status-chip"><i class="status-dot"></i> ODPS CONNECTED</span>
         <span class="status-chip" id="userChip">USER · —</span>
-        <span class="status-chip" id="windowChip">RANGE · —</span>
+        <a class="switch-link" href="/admin/usage"><svg width="16" height="14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 13H15M4 10V6M8 10V1M12 10V4"/></svg>后台统计</a>
         <button class="topbar-action" id="logoutButton" type="button">退出</button>
       </nav>
 
@@ -1574,7 +1573,6 @@
       const loginPassword = $('#loginPassword');
       const logoutButton = $('#logoutButton');
       const userChip = $('#userChip');
-      const windowChip = $('#windowChip');
       const queryDateRange = $('#queryDateRange');
       const question = $('#question');
       const questionCount = $('#questionCount');
@@ -1853,10 +1851,8 @@
       function updateDateRangeLabel() {
         try {
           const range = selectedDateRange();
-          windowChip.textContent = `RANGE · ${range.days}D`;
           return range;
         } catch {
-          windowChip.textContent = 'RANGE · INVALID';
           return null;
         }
       }

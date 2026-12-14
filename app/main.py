@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, Response
 from fastapi.responses import FileResponse
 
 from app.api.routes import router
-from app.api.auth_routes import require_superadmin, router as auth_router
+from app.api.auth_routes import get_current_user, router as auth_router
 from app.api.usage_routes import router as usage_router
 from app.core.config import get_settings
 from app.database import SessionLocal, init_db
@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="埋点数据自助拉取工具", version="0.1.7", lifespan=lifespan)
+    app = FastAPI(title="埋点数据自助拉取工具", version="0.1.8", lifespan=lifespan)
     app.include_router(auth_router)
     app.include_router(usage_router)
     app.include_router(router)
@@ -54,7 +54,7 @@ def create_app() -> FastAPI:
 
     @app.get("/admin/usage", include_in_schema=False)
     def usage_page(
-        _: SessionPrincipal = Depends(require_superadmin),
+        _: SessionPrincipal = Depends(get_current_user),
     ) -> FileResponse:
         return FileResponse(Path(__file__).parent / "web" / "admin.html")
 

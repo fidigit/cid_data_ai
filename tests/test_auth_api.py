@@ -44,7 +44,11 @@ def test_login_cookie_and_admin_role_enforcement() -> None:
             )
             assert member_login.status_code == 200
             assert client.get("/api/v1/auth/me").json()["username"] == "member01"
-            assert client.get("/api/v1/admin/usage").status_code == 403
+            assert client.get("/admin/usage").status_code == 200
+            usage = client.get("/api/v1/admin/usage").json()
+            assert not usage["can_manage"] and usage["recent_visits"] == []
+            assert client.get("/api/v1/admin/queries/unknown/sql").status_code == 404
+            assert client.put("/api/v1/admin/settings/daily-limit", json={"amount_cny":1}).status_code == 403
 
             admin_login = client.post(
                 "/api/v1/auth/login",

@@ -190,12 +190,12 @@ def build_admin_usage_report(
     visits = list(db.scalars(visits_statement))
     events = list(db.scalars(events_statement))
     query_counts_statement = select(QueryJob.requester_id, func.count(QueryJob.id)).where(
-        QueryJob.source == "web"
+        QueryJob.source.in_(("web", "mcp"))
     )
     recent_queries_statement = (
         select(QueryJob, QueryJobContext)
         .outerjoin(QueryJobContext, QueryJobContext.job_id == QueryJob.id)
-        .where(QueryJob.source == "web")
+        .where(QueryJob.source.in_(("web", "mcp")))
     )
     if start_date and end_date:
         start, _ = _utc_day_bounds(start_date, timezone)
@@ -286,6 +286,7 @@ def _query_filter_snapshot(job: QueryJob, context: QueryJobContext | None) -> di
     codes = _saved_json(context.event_codes_json if context else None, [])
     return {
         "job_id": job.id,
+        "source": job.source,
         "username": job.requester_id,
         "created_at": _as_utc(job.created_at),
         "status": job.status.value,
