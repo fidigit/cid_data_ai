@@ -118,6 +118,7 @@ def _utc_day_bounds(local_day: date, timezone: str) -> tuple[datetime, datetime]
 def reserve_daily_budget(
     db: Session,
     *,
+    commit: bool = True,
     principal: SessionPrincipal,
     amount_cny: float,
     event_code: str,
@@ -151,8 +152,9 @@ def reserve_daily_budget(
         occurred_at=current,
     )
     db.add(event)
-    db.commit()
-    db.refresh(event)
+    if commit:
+        db.commit()
+        db.refresh(event)
     return event
 
 

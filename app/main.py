@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="来查", version="0.1.9", lifespan=lifespan)
+    app = FastAPI(title="来查", version="0.2.0", lifespan=lifespan)
     app.include_router(auth_router)
     app.include_router(usage_router)
     app.include_router(router)

@@ -26,7 +26,8 @@ def execute_query_job(self, job_id: str) -> None:
         job = db.get(QueryJob, job_id)
         if job is None or job.status != JobStatus.QUEUED:
             return
-        mark_running(db, job)
+        if not mark_running(db, job):
+            return
         settings.validate_odps_ready()
 
         context = db.get(QueryJobContext, job.id)

@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import time
+import uuid
 from dataclasses import dataclass
 
 
@@ -54,6 +55,7 @@ def issue_cost_estimate_token(
     issued_at = int(time.time()) if now is None else now
     expires_at = issued_at + ttl_seconds
     payload = {
+        "nonce": uuid.uuid4().hex,
         "log_type": log_type,
         "plan_version": 7,
         "query_fingerprint": query_fingerprint,

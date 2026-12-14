@@ -1403,9 +1403,135 @@
     @media(max-width:420px){.value-options{gap:4px;}.value-tile button[data-value]{font-size:9px;}}
     @media(max-width:480px){#valueFilterDialog {padding:16px;}.condition-row {grid-template-columns:112px minmax(0,1fr) 30px;gap:6px;}#valueFilterDialog select,#valueFilterDialog input {padding:9px 6px;}#valueFilterDialog footer button {padding:0 10px;}}
       .topbar .switch-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;margin-left:10px;color:#9bf2c7;border:1px solid #52856c;background:#10241b;border-radius:3px;text-decoration:none;font:12px Consolas,monospace;white-space:nowrap}.switch-link:hover,.switch-link:focus-visible{background:#9bf2c7;color:#08120d}.topbar{flex-wrap:wrap}.topbar #userChip{display:inline-flex}.topbar button.chip{background:none;color:inherit;cursor:pointer}.limit-form[hidden],section[hidden]{display:none!important}
+body:not(.modern) :is(.tools,.modern-only,#chips,#dates,#sum){display:none!important}
+#switchView{cursor:pointer;min-width:0;min-height:34px}
+body.modern button{min-width:0}
+body.modern button:not(:disabled):hover{transform:none}
+body.modern #appShell .topbar button:hover{color:var(--mint);background:var(--wash)}
+body.modern #loginForm input{color:var(--ink);background:var(--surface);height:44px}
+body.modern #loginForm .panel-head{padding:18px 24px 0}
+body.modern #loginButton{background:var(--mint);color:var(--contrast);height:44px}
+body.modern #appShell #result:before{content:none}
+body.modern #appShell .log-type-options button{min-width:0;white-space:nowrap}
+body.modern #appShell .action-buttons{margin-top:10px}
+body.modern #appShell .recent-filter-summary{color:var(--muted)}
+
+body.modern #appShell .log-type-options button[aria-pressed=true]{background:var(--wash)!important;color:var(--mint)!important}
+body.modern #days button,body.modern #fields button{min-width:0}
+body.modern #editor button.current,body.modern #cal button.end{color:var(--contrast);background:var(--mint)}
+body[data-p="0"]{--bg:#111615;--panel:#1a211f;--surface:#141a18;--ink:#edf3ee;--muted:#abbab2;--line:#39463f;--mint:#a1dfbf;--contrast:#11281d;color-scheme:dark}
+body[data-p="1"]{--bg:#f1f5f6;--panel:#ffffff;--surface:#f8fafb;--ink:#172c38;--muted:#526977;--line:#d5dfe4;--mint:#206482;--contrast:#ffffff;color-scheme:light}
+body[data-p="2"]{--bg:#f4efe6;--panel:#fffdf8;--surface:#faf6ee;--ink:#382e24;--muted:#74634f;--line:#dfd5c5;--mint:#90532f;--contrast:#ffffff;color-scheme:light}
+body[data-p="3"]{--bg:#101824;--panel:#192435;--surface:#121d2b;--ink:#eaf2ff;--muted:#aabbd1;--line:#354760;--mint:#92bff4;--contrast:#0e233c;color-scheme:dark}
+body[data-p="4"]{--bg:#f3f2f6;--panel:#ffffff;--surface:#f9f8fb;--ink:#282638;--muted:#68617b;--line:#ddd9e7;--mint:#66549b;--contrast:#ffffff;color-scheme:light}
+body.modern{
+ --line-strong:var(--line);--soft:var(--muted);--mint-ink:var(--contrast);--surface-raised:var(--panel);--display:var(--face),"PingFang SC","Microsoft YaHei",sans-serif;--wash:color-mix(in srgb,var(--mint) 11%,var(--panel));
+ background:var(--bg);color:var(--ink);font:14px var(--display);
+}
+body.modern:is([data-p="1"],[data-p="2"],[data-p="4"]){--danger:#ac3a30;--amber:#935117}
+body.modern::after{display:none}
+body.modern .auth-screen{background:var(--bg)}
+body.modern #appShell:has(#clientFilters[hidden]) #chips{display:none}
+body.modern #appShell .topbar .switch-link{white-space:nowrap}
+body.modern :is(#editor,#cal) button{transition:none}
+body.modern #editor .rule button{padding:0}
+body.modern #editor footer{flex-wrap:wrap}
+body.modern #editor footer button{padding:0 7px}
+body.modern #editor #warn{color:var(--danger)}
+body.modern {
+ & #appShell{width:min(1160px,94%);padding:0 0 32px}
+ & :is(.workflow-steps,.range-hint,.required-tag,.log-type-control>.prompt-label,.field-heading p,.run-log,.action-explainer,.gate,.date-range-control,#clientFilters details,.result-panel:before,.brand small){display:none!important}
+ & :is(button,input,select){font:14px var(--display);border-radius:7px;letter-spacing:0}
+ & button{cursor:pointer;min-height:32px;background:transparent;color:var(--ink);border:0;padding:0 12px}
+ & button:disabled{opacity:.5;cursor:default}
+ & button:not(:disabled):hover{background:var(--wash);color:var(--mint)}
+ & :is(select,input[type=text],.pick,#question){background:var(--surface);color:var(--ink);padding:0 11px;border:1px solid var(--line);height:40px;min-height:40px;min-width:0}
+ & input[aria-invalid=true]{border-color:var(--danger)}
+ & :is(.topbar,.tools,.tools label){display:flex;gap:10px;align-items:center}
+ & .topbar{min-height:74px;padding:12px 0;flex-wrap:wrap;background:none}
+ & .brand{color:var(--ink);font-family:var(--display)}
+ & .tools label{gap:6px;color:var(--muted);font-size:13px}
+ & .tools select{min-height:34px;height:34px;font-size:13px;width:90px}
+ & :is(.topbar .switch-link,#userChip,.topbar-action){background:none;border:0;color:var(--muted);font:13px var(--display);padding:6px;margin:0;letter-spacing:0}
+ & .topbar .switch-link:hover{color:var(--mint);background:var(--wash)}
+ & :is(.auth-card,.workflow-card,.recent-panel,.analytics-panel){background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:none;margin:0 0 16px}
+ & :is(.workflow-card,.recent-panel,.analytics-panel){padding:20px 26px}
+ & :is(.workflow-body,.workspace,.console,.terminal-body,.query-layout,.query-main,.date-row,.input-frame,.action-rail,.recent-list,.analytics-body,.chart-wrap,.panel-head,.recent-panel header){background:none;border:none;box-shadow:none;padding:0;margin:0;min-width:0}
+ & .log-type-control{display:block;margin:0 0 18px}
+ & .log-type-options{display:flex;width:100%;background:none;padding:0;gap:4px;border:0}
+ & :is(.log-type-options,.metric-toggle) button{width:auto;color:var(--muted);background:var(--surface);border:0;min-height:36px;padding:0 16px}
+ & :is(.log-type-options,.metric-toggle) button[aria-pressed=true]{background:var(--wash);color:var(--mint)}
+ & #resetView{margin-left:auto;background:none}
+ & .field-heading{margin:0 0 7px;padding:0;min-height:0}
+ & :is(.prompt-label,.filter-label){color:var(--muted);font:14px/20px var(--display);letter-spacing:0}
+ & .filter-label{display:block;margin:0 0 7px}
+ & .client-event-input:not([hidden]){display:flex;align-items:start;margin:0;gap:6px}
+ & #eventRows{flex:1;min-width:0}
+ & #addEventRow{white-space:nowrap;color:var(--mint)}
+ & .event-row button:disabled{display:none}
+ & .event-row:has(button:disabled){grid-template-columns:minmax(0,7fr) auto minmax(0,3fr)}
+ & .client-filters{grid-template-columns:minmax(265px,1.2fr) minmax(220px,1fr) minmax(124px,.55fr) minmax(190px,1fr);margin:0 0 20px;gap:20px}
+ & :is(.sys-options,.new-user-options){background:none;border:0;padding:0;min-height:40px}
+ & :is(.sys-options,.new-user-options) label{font:14px var(--display)}
+ & input[type=checkbox]{width:15px;height:15px;margin:0 3px;vertical-align:middle;accent-color:var(--mint)}
+ & .action-rail{display:block;border-top:1px solid var(--line);padding:16px 0 0}
+ & .action-buttons{display:flex;align-items:center;justify-content:end;flex-wrap:wrap;gap:10px}
+ & #receipt{order:-1;flex:1;min-width:min(440px,100%);border:0;background:none;min-height:44px;padding:0;grid-template-columns:auto 1fr auto;box-shadow:none}
+ & #receipt .receipt-fact{border-color:var(--line);text-align:left;align-items:start}
+ & #receipt small{font:12px var(--display);color:var(--muted)}
+ & #receipt :is(span,strong){font:14px var(--display);color:var(--ink);letter-spacing:0}
+ & #receipt #amount{font:bold 20px Consolas;color:var(--mint)}
+ & #receipt #statusText{color:var(--mint);font-weight:600}
+ & #appShell .action-buttons button{min-height:42px;height:auto;width:auto;padding:10px 21px;font:600 14px var(--display);background:var(--mint);color:var(--contrast);border:0}
+ & #appShell .action-buttons:has(#receipt[data-state=ready]) #estimateButton{background:none;color:var(--mint)}
+ & #appShell #submitButton:disabled{display:none}
+ & #result{background:none;border:0;margin:10px 0 0;padding:0;font:13px/1.55 var(--display);color:var(--muted)}
+ & #result[data-state=error]{color:var(--danger)}
+ & :is(.recent-panel h2,.panel-head strong){font:600 17px var(--display);color:var(--ink)}
+ & :is(.recent-row,.recent-empty,.recent-query-title,.recent-filter-summary,.recent-range,.recent-panel header span,.panel-head,.analytics-table td,.analytics-table th,.auth-card-body p){background:none;color:var(--muted);border-color:var(--line);font-family:var(--display)}
+ & .recent-row{border-top:1px solid var(--line);border-bottom:0}
+ & .recent-query-title{color:var(--ink);font:15px var(--mono)}
+ & .recent-use{color:var(--mint)}
+ & :is(.recent-panel header,.panel-head){margin-bottom:14px}
+ & .chart-grid{stroke:var(--line)}
+ & :is(.chart-label,.chart-value){fill:var(--muted)}
+ & .metric-toggle{background:none;border:0}
+ & #dates,& #sum{display:flex;align-items:center;justify-content:space-between;width:100%}
+ & :is(#dates,#sum):after{content:'⌄';color:var(--muted)}
+ & :is(#editor,#cal) header,& dialog footer,& .editorhead{display:flex;align-items:center;gap:8px}
+ & dialog header{font-size:17px;font-weight:600;margin-bottom:16px}
+ & dialog small{font:13px var(--display);color:var(--muted)}
+ & dialog i{flex:1}
+ & dialog button{min-height:28px}
+ & dialog input{min-width:0;width:100%;background:var(--surface);border:1px solid var(--line);padding:0 10px;color:var(--ink)}
+ & .cta{background:var(--mint);color:var(--contrast)}
+ & .link{color:var(--mint)}
+dialog{background:var(--panel);color:var(--ink);padding:22px 24px;border:1px solid var(--line);border-radius:17px;width:min(540px,95vw);max-height:92dvh;box-shadow:0 16px 72px #0003}
+dialog::backdrop{background:#080f1566}dialog header button,.month button{font-size:21px;color:var(--muted)}dialog footer{margin-top:15px;padding-top:14px;gap:5px}dialog .cta{min-width:94px;height:38px}
+.pick{width:100%;height:40px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:10px;text-align:left}
+.pick:after{content:"⌄";margin-left:auto;color:var(--muted);padding-bottom:5px}
+#dates{font:15px Consolas,monospace}#dates svg{color:var(--mint)}
+#cal{width:min(398px,95vw)}.quick,.week,#days,#fields{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}.quick button,#fields button{background:var(--surface);border:1px solid var(--line);height:34px;padding:0 3px}
+.month,.editorhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}dialog strong{font-size:16px;color:var(--ink)}
+.week,#days{grid-template-columns:repeat(7,1fr);gap:3px 0;text-align:center}.week{padding:6px 0}
+#days button{font:15px Consolas;height:35px;padding:0}button:disabled{opacity:.3;cursor:default;background:none}
+#days .band,#fields .set,.quick button:hover,#fields button:hover{background:var(--wash);color:var(--mint)}
+#days .band{border-radius:0}#days .end,#fields .current,.quick .current{background:var(--mint);color:var(--contrast);border-radius:7px}
+#range,#expr{background:var(--surface);border-radius:8px;padding:12px;margin-top:10px;line-height:1.6;overflow-wrap:anywhere;color:var(--mint);font-size:13px}
+#fields{grid-template-columns:repeat(5,1fr)}#fields button{font:14px Consolas}#fields .set:after{content:' •'}
+.rule{display:grid;grid-template-columns:118px minmax(0,1fr) 36px;gap:8px}.rule select{width:100%}.join{display:flex;gap:3px;padding:6px 0}.join button{height:27px;font-size:13px}.join .on{background:var(--wash);color:var(--mint)}
+#chips{display:flex;gap:6px;flex-wrap:wrap}#chips button{height:auto;max-width:100%;overflow-wrap:anywhere;padding:7px 10px;margin-bottom:12px;background:var(--wash);color:var(--mint)}
+#warn{color:var(--ink);font-weight:bold}#warn:not(:empty){margin-top:10px}
+
+ & #days button:disabled{opacity:.26}
+ & #chips button{margin-bottom:14px}
+ @media(max-width:1050px){.client-filters{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}}
+ @media(max-width:800px){.query-criteria,.client-filters{grid-template-columns:minmax(0,1fr)}.brand{flex:auto}.tools{order:5;flex-basis:100%}.topbar{gap:4px}.workflow-card,.recent-panel,.analytics-panel{padding:16px}.client-event-input:not([hidden]){display:block}#addEventRow{padding:0}#receipt{flex-basis:100%}}
+ @media(max-width:540px){dialog{padding:14px}.rule{grid-template-columns:96px minmax(0,1fr) 32px;gap:4px}.rule select{padding:0 4px}#fields button{font-size:12px}#receipt{grid-template-columns:1fr auto}#appShell .action-buttons button{padding:10px 12px}}
+}
   </style>
   </head>
-  <body>
+  <body class="modern" data-p="1">
     <section class="auth-screen" id="authScreen">
       <form class="auth-card" id="loginForm">
         <div class="panel-head"><strong>Secure access</strong><span>身份验证</span><span>SESSION / LOGIN</span></div>
@@ -1426,11 +1552,13 @@
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.1.9</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.0</small>
         </div>
         <div class="topbar-spacer"></div>
+        <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label><label>字体<select aria-label="字体" id="font"><option>雅黑</option><option>等线</option><option>宋体</option><option>楷体</option><option>幼圆</option></select></label></div>
         <span class="status-chip" id="userChip">USER · —</span>
         <a class="switch-link" href="/admin/usage"><svg width="16" height="14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 13H15M4 10V6M8 10V1M12 10V4"/></svg>后台统计</a>
+        <button type="button" id="switchView" class="switch-link">切换旧版</button>
         <button class="topbar-action" id="logoutButton" type="button">退出</button>
       </nav>
 
@@ -1460,6 +1588,7 @@
                   <div class="log-type-options">
                     <button type="button" data-log-type="client" aria-pressed="true">客户端</button>
                     <button type="button" data-log-type="web" aria-pressed="false">WEB端</button>
+                    <button class="modern-only" type="button" id="resetView">重置条件</button>
                   </div>
                 </div>
                 <div class="query-layout">
@@ -1485,6 +1614,7 @@
                       </div>
                       <div class="date-row">
                         <div class="date-range-control"><date-range-picker id="queryDateRange" aria-label="查询日期范围"></date-range-picker></div>
+                        <button type="button" class="pick" id="dates" aria-label="日期范围"></button>
                         <p class="range-hint"><span aria-hidden="true">◷</span> 时间范围越大，数据量越大，费用越高。<br />建议单次查询不超过 7 天。</p>
                       </div>
                       </section>
@@ -1493,12 +1623,13 @@
                       <div><span class="filter-label">sys / 系统（可多选）</span><div class="sys-options" id="sysOptions" role="group" aria-label="系统筛选"><label><input type="checkbox" value="ios" checked> ios</label><label><input type="checkbox" value="android" checked> android</label><label><input type="checkbox" value="harmonyos" checked> harmonyos</label></div></div>
                       <div><label class="filter-label" for="versionFilter">ver / 版本</label><div class="version-control"><select id="versionMode" aria-label="版本筛选方式"><option value="greater_equal" selected>大于等于</option><option value="greater">大于</option><option value="exclude">排除</option><option value="enum">枚举</option></select><input id="versionFilter" type="text" maxlength="3250" placeholder="如 16.3.1；留空不限" autocomplete="off"></div><div id="versionExcludeControls" class="version-exclude-controls" hidden><div id="versionExcludeRows"></div><button id="addVersionExclude" type="button">＋ 添加排除版本</button></div></div>
                       <div><span class="filter-label">是否新用户</span><div id="newUserOptions" class="new-user-options"><label><input type="checkbox" value="1" checked> 新</label><label><input type="checkbox" value="0" checked> 旧</label></div></div>
-                      <div><span class="filter-label">增加筛选 / valueX</span><details><summary id="valueSummary">未设置value的筛选条件</summary><div class="filter-options value-options" id="valueOptions"></div></details></div>
+                      <div><span class="filter-label">增加筛选 / valueX</span><details><summary id="valueSummary">未设置value的筛选条件</summary><div class="filter-options value-options" id="valueOptions"></div></details><button type="button" class="pick" id="sum">未设置</button></div>
                     </div>
                   </div>
 
                 </div>
 
+                <div id="chips"></div>
                 <ol class="run-log" aria-label="任务执行日志" aria-live="polite">
                   <li class="log-line" id="logParse" data-state="idle"><span class="log-icon">·</span><span class="log-value">等待解析事件编码</span><span class="log-time">IDLE</span></li>
                   <li class="log-line" id="logPartition" data-state="idle"><span class="log-icon">·</span><span class="log-value">等待生成 1 日查询分区</span><span class="log-time">IDLE</span></li>
@@ -1544,6 +1675,16 @@
       </section>
     </main>
 
+<dialog id="cal" aria-labelledby="calTitle"><header id="calTitle">日期范围<i></i><button data-act="1" aria-label="关闭">×</button></header>
+<div class="quick"><button data-act="2">昨天</button><button data-act="3">近 3 天</button><button data-act="4">近 7 天</button></div>
+<div class="month"><button aria-label="上月" data-act="5">‹</button><strong id="month"></strong><button id="next" aria-label="下月" data-act="6">›</button></div>
+<div class="week"><small>一</small><small>二</small><small>三</small><small>四</small><small>五</small><small>六</small><small>日</small></div><div id="days"></div>
+<div id="range"></div><footer><small>截至昨天 · 最长 7 天</small><i></i><button data-act="7" class="cta">应用日期</button></footer></dialog>
+<dialog id="editor" aria-labelledby="edTitle"><header id="edTitle">附加条件 <small>不同字段满足其一即可</small><i></i><button data-act="8" aria-label="关闭">×</button></header>
+<div id="fields"></div><div class="editorhead"><strong id="field"></strong><i></i><button class="link" data-act="9">清空此字段</button></div>
+<div id="rules"></div><button class="link" data-act="10">＋ 添加条件</button>
+<div id="expr"></div><div id="warn" role="alert"></div>
+<footer><button data-act="11">全部清空</button><i></i><button data-act="12">取消</button><button data-act="13" class="cta">应用筛选</button></footer></dialog>
     <dialog id="valueFilterDialog" aria-labelledby="valueFilterTitle">
       <form id="valueFilterForm">
         <header><div><small>CUSTOM FILTER</small><h2 id="valueFilterTitle">自定义筛选</h2></div><button type="button" id="closeValueFilter" aria-label="关闭自定义筛选">×</button></header>
@@ -1784,6 +1925,9 @@
         question.readOnly = locked;
         clientEventInput.inert = locked;
         queryDateRange.inert = locked;
+        $('#dates').disabled = locked;
+        $('#chips').inert = locked;
+        $('#resetView').disabled = locked;
         recentQueries.inert = locked;
         clientFilters.inert = locked;
         estimateButton.disabled = locked;
@@ -1862,9 +2006,9 @@
         result.dataset.state = state;
       }
 
-      function setReceipt(state) {
+      function setReceipt(state, title) {
         receipt.dataset.state = state;
-        statusText.textContent = '评估通过';
+        statusText.textContent = title;
       }
 
       function setWorkflowStage(stage) {
@@ -1894,7 +2038,7 @@
         const mode={greater_equal:'≥',greater:'>',exclude:'排除',enum:'枚举'}[selected.version_mode]||'枚举';
         const versions=selected.versions?.length?`${mode} ${selected.versions.join('、')}`:'不限';
         const users=selected.new_users?.length===1?(selected.new_users[0]===1?'新':'旧'):'新+旧';
-        const fields=selected.value_fields?.length?selected.value_fields.join('、'):'未选';
+        const fields=selected.value_fields?.length===25?'value1–value25':selected.value_fields?.join('、')||'未选';
         const conditions=(selected.value_filters||[]).map(group=>`${group.field}(${(group.conditions||[]).map((condition,index)=>`${index?((group.connectors||[])[index-1]==='or'?' 或 ':' 且 '):''}${operatorLabels[condition.operator]||condition.operator} ${condition.target}`).join('')})`).join(' 或 ');
         return `系统 ${systems} · 版本 ${versions} · 用户 ${users} · value ${fields}${conditions?' · 条件 '+conditions:''}`;
       }
@@ -1952,6 +2096,7 @@
       }
 
       function resetEstimate(message = '输入已发生变化，请重新执行费用评估。') {
+        modernView.sync();
         inputRevision += 1;
         estimatedLogType = null;
         estimateToken = null;
@@ -2162,7 +2307,7 @@
           const barCenter=plot.left+groupWidth*index+12+slotWidth*(codeIndex+.5);
           const count=Number(item[chartMetric]||0);
           const barHeight=count / maxValue * plotHeight;
-          const bar=make('rect', {x:barCenter-barWidth/2,y:plot.top+plotHeight-barHeight,width:barWidth,height:barHeight,style:`fill:${colors[allCodes.indexOf(code)%colors.length]}`,class:`chart-${chartMetric}`});
+          const bar=make('rect', {x:barCenter-barWidth/2,y:plot.top+plotHeight-barHeight,width:barWidth,height:barHeight,style:`fill:${allCodes.indexOf(code)===0?'var(--mint)':colors[allCodes.indexOf(code)%colors.length]}`,class:`chart-${chartMetric}`});
           const title=document.createElementNS(namespace,'title');title.textContent=`${label} · ${code} · ${chartMetric.toUpperCase()} ${count}`;bar.appendChild(title);
           make('text',{x:barCenter,y:plot.top+plotHeight-barHeight-8,'text-anchor':'middle',class:'chart-value'},count.toLocaleString('en-US'));
           make('text',{x:barCenter,y:plot.top+plotHeight+20,'text-anchor':'middle',class:'chart-event-label'},code);
@@ -2200,6 +2345,7 @@
       queryDateRange.addEventListener('rangechange', handleDateChange);
 
       estimateButton.addEventListener('click', async () => {
+        if (queryInFlight || estimateButton.disabled) return;
         let value;
         try { value=queryValue(); }
         catch(error){setReceipt('error','输入无效','CID_INVALID',error.message);setResult(error.message,'error');(error.input || (logType==='client'?eventRows.querySelector('input'):question))?.focus();return;}
@@ -2282,6 +2428,7 @@
       });
 
       submitButton.addEventListener('click', async () => {
+        if (queryInFlight || submitButton.disabled) return;
         let value;
         try { value=queryValue(); }
         catch(error){setResult(error.message,'error');error.input?.focus();return;}
@@ -2381,7 +2528,148 @@
         }
       });
 
+      // Presentation only: both layouts share the existing controls, credentials and poller.
+      const modernView = (() => {
+        const $ = id => document.getElementById(id);
+        const faces = ['"Microsoft YaHei"', 'DengXian', 'SimSun', 'KaiTi', 'YouYuan'];
+        function appearance() {
+          const modern = document.body.classList.contains('modern');
+          document.body.dataset.p = modern ? $('theme').selectedIndex : '';
+          document.body.style.setProperty('--face', faces[$('font').selectedIndex]);
+          $('switchView').textContent = modern ? '切换旧版' : '切换新版';
+        }
+        $('switchView').onclick = () => {
+          queryDateRange.close();
+          hideValueTooltip();
+          document.body.classList.toggle('modern');
+          appearance();
+          sync();
+        };
+        $('theme').onchange = $('font').onchange = appearance;
+        appearance();
+        function sync() {
+          const range = queryDateRange.getRange();
+          if(range){
+            start = Date.parse(range.start)/DAY;
+            end = Date.parse(range.end)/DAY;
+            dateText();
+          }
+          saved = Object.fromEntries(valueFilters.map(group => [
+            group.field.slice(5), group.conditions.map((c,i)=>({
+              op:codes.indexOf(c.operator), v:c.target,
+              join:(group.connectors?.[i-1] || group.logic)==='or'?'或':'且'
+            }))
+          ]));
+          summarize();
+        }
+        const DAY=86400000
+        const limit=()=>Date.parse(localDateString(new Date()))/DAY-1
+        let yesterday=limit()
+        const iso=d=>new Date(d*DAY).toISOString().slice(0,10)
+        let start=yesterday,end=start,a,b,anchor=null,cursor
+        function dateText(){
+         $('dates').innerHTML='<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="14" height="13" rx="2"/><path d="M2 7h14M6 1v4M12 1v4"/></svg>'+iso(start)+' → '+iso(end)
+        }
+        function paint(x=a,y=b){
+         let l=Math.min(x,y),r=Math.max(x,y)
+         for(let t of $('days').children){let d=+t.dataset.d;t.className=d===l||d===r?'end':d>l&&d<r?'band':'';t.disabled=d>yesterday||anchor!==null&&Math.abs(d-anchor)>6}
+         $('range').textContent=iso(l)+' → '+iso(r)+'　·　'+(r-l+1)+' 天'
+         Array.from(document.querySelectorAll('.quick button')).forEach((t,i)=>t.classList.toggle('current',r===yesterday&&r-l+1===[1,3,7][i]))
+        }
+        function calendar(){
+         let dt=new Date(cursor*DAY), year=dt.getUTCFullYear(),m=dt.getUTCMonth(),first=Date.UTC(year,m,1)/DAY,last=Date.UTC(year,m+1,1)/DAY
+         $('month').textContent=year+' 年 '+(m+1)+' 月';$('next').disabled=last>yesterday
+         $('days').replaceChildren()
+         for(let d=first;d<last;d++){let t=document.createElement('button');t.dataset.d=d;t.textContent=d-first+1;t.ariaLabel=iso(d)
+         if(d===first)t.style.gridColumnStart=(new Date(d*DAY).getUTCDay()+6)%7+1
+         t.onmouseenter=()=>{if(anchor!==null&&!t.disabled)paint(anchor,d)}
+         t.onclick=()=>{if(anchor===null){a=b=anchor=d}else{a=Math.min(anchor,d);b=Math.max(anchor,d);anchor=null}paint()}
+         $('days').append(t)}
+         paint()
+        }
+        $('days').onmouseleave=()=>paint()
+        function move(n){let dt=new Date(cursor*DAY);cursor=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+n,1)/DAY;calendar()}
+        function quick(n){anchor=null;a=yesterday-n+1;b=cursor=yesterday;calendar()}
+        $('dates').onclick=()=>{if(queryInFlight)return;yesterday=limit();anchor=null;a=start;b=cursor=end;calendar();$('cal').showModal()}
+        function applyDate(){if(queryInFlight)return;queryDateRange.setRange(iso(a),iso(b),{silent:false});$('cal').close()}
+        const codes=Object.keys(operatorLabels),ops=Object.values(operatorLabels)
+        let saved={},draft={},key=1
+        function desc(k,list){return 'value'+k+' ['+list.map((r,i)=>(i?' '+r.join+' ':'')+ops[r.op]+' '+r.v).join('')+']'}
+        function summarize(){
+         $('chips').replaceChildren();let keys=Object.keys(saved)
+         $('sum').textContent=keys.length?'已设置 '+keys.length+' 个字段':'未设置'
+         keys.forEach(k=>{let t=document.createElement('button');t.textContent=desc(k,saved[k]);t.onclick=()=>edit(+k);$('chips').append(t)})
+        }
+        function edit(k){if(queryInFlight)return;draft=JSON.parse(JSON.stringify(saved));selectField(k);$('editor').showModal()}
+        $('sum').onclick=()=>edit(+Object.keys(saved)[0]||1)
+        function cancelEdit(){$('editor').close()}
+        function fresh(){return {join:'且',op:0,v:''}}
+        function selectField(k){key=k;draft[k]??=[fresh()];render()}
+        function clearField(){draft[key]=[fresh()];render()}
+        function clearAll(){draft={};clearField()}
+        function appendRule(){if(draft[key].length>=20){$('warn').textContent='每个字段最多设置 20 个条件';return}draft[key].push(fresh());render();$('rules').lastElementChild.querySelector('input').focus()}
+        function preview(){
+         $('warn').textContent=''
+         let lines=[]
+         for(let t of $('fields').children){let k=+t.value,items=(draft[k]||[]).filter(r=>r.v!=='')
+         t.className=(items.length?'set ':'')+(key===k?'current':'')
+         if(items.length)lines.push(desc(k,items))}
+         $('expr').textContent=lines.join('　或　')||'数值比较使用整数；文本匹配保留原字符。'
+        }
+        function render(){
+         $('field').textContent='value'+key;$('rules').replaceChildren()
+         draft[key].forEach((r,i)=>{
+         if(i){let j=document.createElement('div');j.className='join';for(let op of ['且','或']){let t=document.createElement('button');t.textContent=op;if(r.join===op)t.className='on';t.onclick=()=>{r.join=op;render()};j.append(t)}$('rules').append(j)}
+         let row=document.createElement('div');row.className='rule';row.innerHTML='<select aria-label="条件">'+ops.map(x=>'<option>'+x+'</option>').join('')+'</select><input maxlength="1000" aria-label="目标值"><button aria-label="删除条件">−</button>'
+         let [s,v,del]=row.children;s.selectedIndex=r.op;v.value=r.v;v.placeholder=r.op<6?'输入整数':'输入文字'
+         s.onchange=()=>{r.op=s.selectedIndex;v.placeholder=r.op<6?'输入整数':'输入文字';preview()}
+         v.oninput=()=>{r.v=v.value;preview()};del.onclick=()=>{draft[key].splice(i,1);if(!draft[key].length)draft[key].push(fresh());render()}
+         $('rules').append(row)})
+         preview()
+        }
+        for(let i=1;i<=25;i++){let t=document.createElement('button');t.value=i;t.textContent='value'+i;t.onclick=()=>selectField(i);$('fields').append(t)}
+        function save(){
+         let next={}
+         for(let [k,items] of Object.entries(draft)){
+         if(items.length===1&&!items[0].v)continue
+         for(let [i,r] of items.entries()){
+         if(!r.v||r.op<6&&(!/^[+-]?[0-9]+$/.test(r.v)||BigInt(r.v)<-(2n**63n)||BigInt(r.v)>=2n**63n)){
+         selectField(+k);$('warn').textContent='请填写'+(r.op<6?'有效的 64 位整数':'目标值')+'，或移除空条件';$('rules').querySelectorAll('input')[i].focus();return}}
+         next[k]=items}
+         if(queryInFlight)return
+         valueFilters=Object.entries(next).map(([k,items])=>({
+           field:'value'+k,logic:'and',
+           connectors:items.slice(1).map(r=>r.join==='或'?'or':'and'),
+           conditions:items.map(r=>({operator:codes[r.op],target:r.op<6?String(BigInt(r.v)):r.v}))
+         }))
+         filtersChanged();cancelEdit()
+        }
+        document.querySelector('[data-act="1"]').onclick = function(){this.closest('dialog').close()};
+        document.querySelector('[data-act="2"]').onclick = function(){quick(1)};
+        document.querySelector('[data-act="3"]').onclick = function(){quick(3)};
+        document.querySelector('[data-act="4"]').onclick = function(){quick(7)};
+        document.querySelector('[data-act="5"]').onclick = function(){move(-1)};
+        document.querySelector('[data-act="6"]').onclick = function(){move(1)};
+        document.querySelector('[data-act="7"]').onclick = function(){applyDate()};
+        document.querySelector('[data-act="8"]').onclick = function(){cancelEdit()};
+        document.querySelector('[data-act="9"]').onclick = function(){clearField()};
+        document.querySelector('[data-act="10"]').onclick = function(){appendRule()};
+        document.querySelector('[data-act="11"]').onclick = function(){clearAll()};
+        document.querySelector('[data-act="12"]').onclick = function(){cancelEdit()};
+        document.querySelector('[data-act="13"]').onclick = function(){save()};
+        return {sync};
+      })();
+      $('#resetView').onclick = () => {
+        if (queryInFlight) return;
+        restoreFilters(null);
+        restoreEventRows('');
+        question.value = '';
+        questionCount.textContent = '0';
+        initializeDateRange();
+        selectLogType(logType);
+      };
       initializeDateRange();
+      modernView.sync();
       resetAnalytics();
       renderRecentQueries();
       initializeAuth();

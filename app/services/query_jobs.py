@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -36,8 +36,11 @@ def create_job(
     filters: dict | None = None,
     export_limit: int = 200000,
     event_codes: list[str] | None = None,
+    job_id: str | None = None,
+    commit: bool = True,
 ) -> QueryJob:
     job = QueryJob(
+        id=job_id,
         source=source,
         requester_id=requester_id,
         requester_name=requester_name,
@@ -60,8 +63,9 @@ def create_job(
             estimated_amount_cny=estimated_amount_cny,
         )
     )
-    db.commit()
-    db.refresh(job)
+    if commit:
+        db.commit()
+        db.refresh(job)
     return job
 
 
@@ -92,10 +96,14 @@ def get_daily_aggregation(db: Session, job_id: str) -> list[DailyAggregation]:
     )
 
 
-def mark_running(db: Session, job: QueryJob) -> None:
-    job.status = JobStatus.RUNNING
-    job.started_at = utcnow()
+def mark_running(db: Session, job: QueryJob) -> bool:
+    claimed = db.execute(
+        update(QueryJob)
+        .where(QueryJob.id == job.id, QueryJob.status == JobStatus.QUEUED)
+        .values(status=JobStatus.RUNNING, started_at=utcnow())
+    ).rowcount
     db.commit()
+    return claimed == 1
 
 
 def mark_succeeded(

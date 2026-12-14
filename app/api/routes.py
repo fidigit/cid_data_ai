@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from pathlib import Path
 import json
+from uuid import NAMESPACE_URL, uuid5
+from sqlalchemy.exc import IntegrityError
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -215,34 +217,50 @@ def submit_query(
     except CostEstimateTokenError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
+    # The signed estimate is the submission key. Flush the job first so that
+    # competing requests must win the primary key before reserving any budget.
+    job_id = str(uuid5(NAMESPACE_URL, request_body.estimate_token))
+    try:
+        job = create_job(
+            db,
+            job_id=job_id,
+            commit=False,
+            source="web",
+            requester_id=principal.username,
+            requester_name=principal.display_name,
+            requester_ip=_client_ip(request),
+            raw_question=normalized_question,
+            event_code=event_code[0],
+            event_codes=event_code,
+            partition_start=partitions.start,
+            partition_end=partitions.end,
+            days=resolved_days,
+            estimated_amount_cny=claims.estimated_amount_cny,
+            filters=effective_filters(request_body.filters, request_body.log_type).model_dump(),
+            export_limit=export_limit(settings),
+            log_type=request_body.log_type,
+        )
+    except IntegrityError:
+        db.rollback()
+        existing = db.get(QueryJob, job_id)
+        if existing is None or existing.requester_id != principal.username:
+            raise
+        return _job_response(db, existing)
+
+    # Publish the job, context and usage event in one transaction.
     try:
         reserve_daily_budget(
             db,
+            commit=False,
             principal=principal,
             amount_cny=claims.estimated_amount_cny,
             event_code=event_code[0],
             timezone=settings.timezone,
         )
+        db.commit()
     except DailyBudgetExceeded as exc:
+        db.rollback()
         raise HTTPException(status_code=429, detail=str(exc)) from exc
-
-    job = create_job(
-        db,
-        source="web",
-        requester_id=principal.username,
-        requester_name=principal.display_name,
-        requester_ip=_client_ip(request),
-        raw_question=normalized_question,
-        event_code=event_code[0],
-        event_codes=event_code,
-        partition_start=partitions.start,
-        partition_end=partitions.end,
-        days=resolved_days,
-        estimated_amount_cny=claims.estimated_amount_cny,
-        filters=effective_filters(request_body.filters, request_body.log_type).model_dump(),
-        export_limit=export_limit(settings),
-        log_type=request_body.log_type,
-    )
     try:
         dispatch_query_job(job.id, settings)
     except Exception as exc:

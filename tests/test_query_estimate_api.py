@@ -20,7 +20,7 @@ class FakeOdpsClient:
 
 def test_estimate_is_required_before_real_query(monkeypatch) -> None:
     monkeypatch.setattr(OdpsGateway, "_client", lambda self: FakeOdpsClient())
-    app.dependency_overrides[get_db] = lambda: SimpleNamespace(get=lambda *args: None)
+    app.dependency_overrides[get_db] = lambda: SimpleNamespace(get=lambda *args: None, commit=lambda: None)
     app.dependency_overrides[get_current_user] = lambda: SessionPrincipal(
         user_id=1,
         username="user-1",
