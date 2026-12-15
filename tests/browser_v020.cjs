@@ -15,6 +15,7 @@ const assert=require('node:assert/strict');
     await page.route('http://preview.local/**',async route=>{
       const path=new URL(route.request().url()).pathname;
       if(path==='/')return route.fulfill({contentType:'text/html',body:fs.readFileSync('app/web/index.html','utf8')});
+      if(path==='/assets/dm-sans.woff2')return route.fulfill({contentType:'font/woff2',body:fs.readFileSync('app/web/dm-sans-latin-wght-normal.woff2')});
       if(path==='/assets/laicha.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync('app/web/laicha.svg')});
       if(path==='/assets/date-range-picker.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync('app/web/date-range-picker.js','utf8')});
       if(path==='/api/v1/auth/me')return route.fulfill({json:{username:'preview',role:'superadmin',is_superadmin:true}});
@@ -34,7 +35,9 @@ const assert=require('node:assert/strict');
     const flip=()=>click('#switchView');
     await page.locator('#appShell').waitFor({state:'visible'});
     assert.equal(await page.locator('#theme').inputValue(),'月白');
-    assert.equal(await page.locator('#font').inputValue(),'雅黑');
+    assert.equal(await page.locator('#font').count(),0);
+    assert.equal(await page.evaluate(async()=> (await document.fonts.load('14px "DM Sans"', 'PV 123')).length),1);
+    assert.match(await page.locator('#dates').evaluate(el=>getComputedStyle(el).fontFamily),/DM Sans.*Microsoft YaHei/);
     await page.fill('#clientEventCode','160036');
     fs.mkdirSync('outputs/v020',{recursive:true});
     await click('#dates');await click('[data-act="3"]');
@@ -91,6 +94,6 @@ const assert=require('node:assert/strict');
     await click('#resetView');
     assert.equal(await page.locator('#clientEventCode').inputValue(),'');
     assert.deepEqual(errors,[]);
-    console.log('PASS v0.2.0: 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.1: 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

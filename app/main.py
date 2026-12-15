@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="来查", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="来查", version="0.2.1", lifespan=lifespan)
     app.include_router(auth_router)
     app.include_router(usage_router)
     app.include_router(router)
@@ -44,6 +44,10 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(Path(__file__).parent / "web" / "index.html")
+
+    @app.get("/assets/dm-sans.woff2", include_in_schema=False)
+    def dm_sans() -> FileResponse:
+        return FileResponse(Path(__file__).parent / "web" / "dm-sans-latin-wght-normal.woff2", media_type="font/woff2")
 
     @app.get("/assets/laicha.svg", include_in_schema=False)
     def tab_icon() -> FileResponse:

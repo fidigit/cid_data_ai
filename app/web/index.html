@@ -1424,8 +1424,18 @@ body[data-p="1"]{--bg:#f1f5f6;--panel:#ffffff;--surface:#f8fafb;--ink:#172c38;--
 body[data-p="2"]{--bg:#f4efe6;--panel:#fffdf8;--surface:#faf6ee;--ink:#382e24;--muted:#74634f;--line:#dfd5c5;--mint:#90532f;--contrast:#ffffff;color-scheme:light}
 body[data-p="3"]{--bg:#101824;--panel:#192435;--surface:#121d2b;--ink:#eaf2ff;--muted:#aabbd1;--line:#354760;--mint:#92bff4;--contrast:#0e233c;color-scheme:dark}
 body[data-p="4"]{--bg:#f3f2f6;--panel:#ffffff;--surface:#f9f8fb;--ink:#282638;--muted:#68617b;--line:#ddd9e7;--mint:#66549b;--contrast:#ffffff;color-scheme:light}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/assets/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+body.modern :is(#dates,#days button,#fields button,.chart-value) {
+  font-family: var(--display);
+}
 body.modern{
- --line-strong:var(--line);--soft:var(--muted);--mint-ink:var(--contrast);--surface-raised:var(--panel);--display:var(--face),"PingFang SC","Microsoft YaHei",sans-serif;--wash:color-mix(in srgb,var(--mint) 11%,var(--panel));
+ --line-strong:var(--line);--soft:var(--muted);--mint-ink:var(--contrast);--surface-raised:var(--panel);--display:"DM Sans","Microsoft YaHei","PingFang SC",sans-serif;--mono:var(--display);--wash:color-mix(in srgb,var(--mint) 11%,var(--panel));
  background:var(--bg);color:var(--ink);font:14px var(--display);
 }
 body.modern:is([data-p="1"],[data-p="2"],[data-p="4"]){--danger:#ac3a30;--amber:#935117}
@@ -1480,7 +1490,7 @@ body.modern {
  & #receipt .receipt-fact{border-color:var(--line);text-align:left;align-items:start}
  & #receipt small{font:12px var(--display);color:var(--muted)}
  & #receipt :is(span,strong){font:14px var(--display);color:var(--ink);letter-spacing:0}
- & #receipt #amount{font:bold 20px Consolas;color:var(--mint)}
+ & #receipt #amount{font:bold 20px var(--display);color:var(--mint)}
  & #receipt #statusText{color:var(--mint);font-weight:600}
  & #appShell .action-buttons button{min-height:42px;height:auto;width:auto;padding:10px 21px;font:600 14px var(--display);background:var(--mint);color:var(--contrast);border:0}
  & #appShell .action-buttons:has(#receipt[data-state=ready]) #estimateButton{background:none;color:var(--mint)}
@@ -1552,10 +1562,10 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.0</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.1</small>
         </div>
         <div class="topbar-spacer"></div>
-        <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label><label>字体<select aria-label="字体" id="font"><option>雅黑</option><option>等线</option><option>宋体</option><option>楷体</option><option>幼圆</option></select></label></div>
+        <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
         <span class="status-chip" id="userChip">USER · —</span>
         <a class="switch-link" href="/admin/usage"><svg width="16" height="14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 13H15M4 10V6M8 10V1M12 10V4"/></svg>后台统计</a>
         <button type="button" id="switchView" class="switch-link">切换旧版</button>
@@ -2531,11 +2541,9 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
       // Presentation only: both layouts share the existing controls, credentials and poller.
       const modernView = (() => {
         const $ = id => document.getElementById(id);
-        const faces = ['"Microsoft YaHei"', 'DengXian', 'SimSun', 'KaiTi', 'YouYuan'];
         function appearance() {
           const modern = document.body.classList.contains('modern');
           document.body.dataset.p = modern ? $('theme').selectedIndex : '';
-          document.body.style.setProperty('--face', faces[$('font').selectedIndex]);
           $('switchView').textContent = modern ? '切换旧版' : '切换新版';
         }
         $('switchView').onclick = () => {
@@ -2545,7 +2553,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
           appearance();
           sync();
         };
-        $('theme').onchange = $('font').onchange = appearance;
+        $('theme').onchange = appearance;
         appearance();
         function sync() {
           const range = queryDateRange.getRange();
