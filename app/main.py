@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Response
 from fastapi.responses import FileResponse
 
 from app.api.routes import router
+from app.api.mcp import router as mcp_router
+from app.services.mcp_cache import purge
 from app.api.auth_routes import get_current_user, router as auth_router
 from app.api.usage_routes import router as usage_router
 from app.core.config import get_settings
@@ -19,11 +22,21 @@ async def lifespan(_: FastAPI):
     init_db()
     with SessionLocal() as db:
         bootstrap_superadmin(db, get_settings())
-    yield
+    async def clean_cache():
+        while True:
+            await asyncio.to_thread(purge)
+            await asyncio.sleep(300)
+    task = asyncio.create_task(clean_cache())
+    try:
+        yield
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="来查", version="0.2.2", lifespan=lifespan)
+    app = FastAPI(title="来查", version="0.2.3", lifespan=lifespan)
+    app.include_router(mcp_router)
     app.include_router(auth_router)
     app.include_router(usage_router)
     app.include_router(router)

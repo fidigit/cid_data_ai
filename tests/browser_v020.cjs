@@ -97,7 +97,33 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator('#chips button').count(),2);
     await click('#resetView');
     assert.equal(await page.locator('#clientEventCode').inputValue(),'');
+    let approvals=0;
+    await page.route('**/api/v1/mcp/plans/**', route=>{
+      if(route.request().method()==='POST'){
+        approvals++;
+        return route.fulfill({json:{approved:true}});
+      }
+      return route.fulfill({json:{estimated_cny:'1.0706',expires_at:Date.now()/1000+600,
+        normalized_query:{events:['160036'],start:'20261210',end:'20261210',versions:['16.7.1'],
+          version_mode:'greater_equal',result_mode:'details',cap:200000,fields:['sys','ver']}}});
+    });
+    await page.setViewportSize({width:1400,height:1000});
+    await page.goto('http://preview.local/?mcp=example');
+    await page.waitForSelector('#mcpApprove');
+    assert.match(await page.innerText('#mcpScope'),/1\.0706/);
+    await page.screenshot({path:'outputs/v022/mcp.png'});
+    await click('#mcpApprove');
+    await page.waitForSelector('#mcpApprove',{state:'hidden'});
+    assert.deepEqual([approvals,estimates,requests],[1,1,1]);
+    await page.route('**/admin/usage',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('app/web/admin.html','utf8')}));
+    await page.route('**/api/v1/admin/usage?*',route=>route.fulfill({json:{
+      can_manage:true,viewer:'preview',mcp_limit:100,users:[],recent_visits:[],recent_queries:[]}}));
+    await page.goto('http://preview.local/admin/usage');
+    await page.waitForSelector('#mcpLimit');
+    assert.equal(await page.inputValue('#mcpLimit'),'100');
+    assert.equal(await page.innerText('#error'),'');
+    await page.screenshot({path:'outputs/v022/mcp-admin.png'});
     assert.deepEqual(errors,[]);
-    console.log('PASS v0.2.2: 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.3: 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     superadmin_username: str = ""
     superadmin_password_hash: str = ""
     query_execution_mode: str = "thread"
+    mcp_public_url: str = "http://127.0.0.1:8765"
+    mcp_allowed_fields: str = ""
 
     odps_access_id: str = ""
     odps_access_key_secret: str = ""

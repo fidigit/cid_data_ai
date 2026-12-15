@@ -90,6 +90,36 @@ class QueryJob(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class McpCredential(Base):
+    __tablename__ = "mcp_credentials"
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id"), primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64), unique=True)
+    last_estimate: Mapped[float] = mapped_column(Float, default=0)
+    last_submit: Mapped[float] = mapped_column(Float, default=0)
+
+
+class McpPolicy(Base):
+    __tablename__ = "mcp_policy"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    daily_units: Mapped[int] = mapped_column(default=0)  # 0.0001 CNY
+
+
+class McpPlan(Base):
+    """An immutable quote doubles as the unique reservation once submitted."""
+    __tablename__ = "mcp_plans"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id"), index=True)
+    statement: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text)
+    units: Mapped[int]
+    expires: Mapped[float]
+    approved: Mapped[bool] = mapped_column(default=False)
+    idem: Mapped[str | None] = mapped_column(String(64), unique=True)
+    job_id: Mapped[str | None] = mapped_column(String(36), unique=True)
+    reserved_day: Mapped[str | None] = mapped_column(String(10), index=True)
+    cache_until: Mapped[float | None]
+
+
 class DownloadLog(Base):
     __tablename__ = "download_logs"
 

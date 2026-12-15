@@ -24,7 +24,7 @@ def execute_query_job(self, job_id: str) -> None:
     db = SessionLocal()
     try:
         job = db.get(QueryJob, job_id)
-        if job is None or job.status != JobStatus.QUEUED:
+        if job is None or job.source == "mcp" or job.status != JobStatus.QUEUED:
             return
         if not mark_running(db, job):
             return

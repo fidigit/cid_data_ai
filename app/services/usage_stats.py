@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import QueryJob, QueryJobContext, SystemSetting, UsageEvent, UsageVisit, UserAccount
+from app.models import McpPlan, McpPolicy, QueryJob, QueryJobContext, SystemSetting, UsageEvent, UsageVisit, UserAccount
 from app.services.auth import SessionPrincipal
 
 
@@ -227,7 +227,8 @@ def build_admin_usage_report(
     for user in users:
         user_visits = visits_by_user[user.id]
         user_events = events_by_user[user.id]
-        estimate_events = [item for item in user_events if item.event_type == "cost_estimate"]
+        estimate_events = [item for item in user_events if item.event_type in ("cost_estimate","mcp_estimate")]
+        mcp_events = [item for item in user_events if item.event_type == "mcp_submit"]
         export_events = [item for item in user_events if item.event_type == "export_click"]
         last_access = max((_as_utc(item.started_at) for item in user_visits), default=None)
         user_rows.append(
@@ -240,6 +241,8 @@ def build_admin_usage_report(
                 "stay_seconds": sum(_duration_seconds(item) for item in user_visits),
                 "cost_estimate_count": len(estimate_events),
                 "export_count": len(export_events),
+                "mcp_count": len(mcp_events),
+                "mcp_amount_cny": round(sum(float(e.amount_cny or 0) for e in mcp_events), 4),
                 "consumed_amount_cny": round(
                     sum(float(item.amount_cny or 0) for item in export_events), 4
                 ),
@@ -257,6 +260,7 @@ def build_admin_usage_report(
     return {
         "generated_at": utcnow(),
         "daily_user_limit_cny": get_daily_user_limit(db),
+        "mcp_limit": (db.scalar(select(McpPolicy.daily_units).filter_by(id=1)) or 0)/10000,
         "users": user_rows,
         "recent_visits": [
             {
@@ -289,6 +293,8 @@ def _query_filter_snapshot(job: QueryJob, context: QueryJobContext | None) -> di
     return {
         "job_id": job.id,
         "source": job.source,
+        "result_mode": filters.get("result_mode", ""),
+        "fields": filters.get("fields", []),
         "username": job.requester_id,
         "created_at": _as_utc(job.created_at),
         "status": job.status.value,
@@ -311,6 +317,11 @@ def query_sql_for_job(db: Session, job_id: str) -> tuple[str, str] | None:
     from app.domain.partitions import PartitionRange
     from app.services.query_plan import build_query_plan
 
+    plan = db.scalar(select(McpPlan).filter_by(job_id=job_id))
+    if plan:
+        if json.loads(plan.summary)["result_mode"] == "aggregate":
+            return "", plan.statement
+        return plan.statement, ""
     row = db.execute(
         select(QueryJob, QueryJobContext)
         .join(QueryJobContext, QueryJobContext.job_id == QueryJob.id)

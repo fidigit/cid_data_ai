@@ -1610,7 +1610,7 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.2</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.3</small>
         </div>
         <div class="topbar-spacer"></div>
         <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
@@ -1619,6 +1619,12 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <button type="button" id="switchView" class="switch-link">切换旧版</button>
         <button class="topbar-action" id="logoutButton" type="button">退出</button>
       </nav>
+      <section id="mcpReview" class="workflow-card" hidden style="padding:20px;overflow-wrap:anywhere">
+        <strong>MCP · 费用确认</strong>
+        <p id="mcpScope" style="line-height:1.8;white-space:pre-line"></p>
+        <button type="button" id="mcpApprove" hidden style="padding:10px 16px;background:var(--mint);color:var(--contrast)">仅批准本笔查询</button>
+        <div id="mcpFeedback" role="status" style="margin-top:10px;color:var(--muted)"></div>
+      </section>
 
       <section class="workflow-card" aria-labelledby="workflowTitle">
         <h1 class="sr-only" id="workflowTitle">查询流程</h1>
@@ -2244,10 +2250,47 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body, keepalive: final}).catch(() => {});
       }
 
+      async function showMcpReview() {
+        const id=new URLSearchParams(location.search).get('mcp');
+        if(!id)return;
+        const path='/api/v1/mcp/plans/'+encodeURIComponent(id);
+        const button=$('#mcpApprove'), hint=$('#mcpFeedback');
+        $('#mcpReview').hidden=false;
+        $('#mcpScope').textContent='';
+        button.hidden=true;
+        hint.textContent='正在核对估价…';
+        try{
+          const res=await fetch(path);
+          if(!res.ok)throw Error();
+          const plan=await res.json(), q=plan.normalized_query;
+          const mode={aggregate:'仅 PV / UV',sample:'前 N 行样本',details:'明细'}[q.result_mode];
+          $('#mcpScope').textContent=[
+            '客户端 · '+q.events.join('、')+' · '+q.start+' → '+q.end,
+            '版本：'+(q.versions.length?({greater_equal:'≥',greater:'>',exclude:'排除',enum:'枚举'}[q.version_mode]+' '+q.versions.join('、')):'不限'),
+            mode+(q.cap?' · 最多 '+q.cap+' 行':'')+' · '+q.fields.join('、'),
+            '预估 ¥'+plan.estimated_cny+' · '+new Date(plan.expires_at*1000).toLocaleString()+' 前提交',
+            '结果可由该账号的模型客户端读取，缓存 24 小时。请确认允许向客户端提供以上字段。'
+          ].join('\n');
+          hint.textContent=plan.submitted?'已提交':plan.expired?'已过期，请重新估价':plan.approved?'已批准，请返回模型提交':'批准后仍需模型提交，不会自动执行。';
+          button.hidden=plan.submitted||plan.expired||plan.approved;
+          button.onclick=async()=>{
+            button.disabled=true;
+            try{
+              const reply=await fetch(path+'/approve',{method:'POST'});
+              if(!reply.ok)throw Error();
+              button.hidden=true;
+              hint.textContent='已批准，请返回模型提交。';
+            }catch{hint.textContent='未批准，请核对来源、账号和有效期。'}
+            finally{button.disabled=false}
+          };
+        }catch{hint.textContent='无法读取估价，请核对登录账号与链接。'}
+      }
+
       async function showApplication(user) {
         authScreen.hidden = true;
         appShell.hidden = false;
         userChip.textContent = `USER · ${user.username}`;
+        showMcpReview();
         resetEstimate('当前仅展示评估入口，尚未调用 ODPS，也没有执行真实查询。');
         await startVisit();
       }

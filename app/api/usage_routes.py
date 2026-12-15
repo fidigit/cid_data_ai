@@ -42,6 +42,8 @@ class UsageUserRow(BaseModel):
     cost_estimate_count: int
     export_count: int
     consumed_amount_cny: float
+    mcp_count: int = 0
+    mcp_amount_cny: float = 0
     active_days: int
     last_access_at: datetime | None
 
@@ -55,6 +57,8 @@ class RecentVisitRow(BaseModel):
 
 
 class RecentQueryRow(BaseModel):
+    result_mode: str = ""
+    fields: list[str] = Field(default_factory=list)
     source: str
     job_id: str
     username: str
@@ -73,6 +77,7 @@ class RecentQueryRow(BaseModel):
 
 
 class AdminUsageResponse(BaseModel):
+    mcp_limit: float = 0
     viewer: str
     can_manage: bool
     generated_at: datetime
