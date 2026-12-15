@@ -10,6 +10,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.api.auth_routes import get_current_user, require_superadmin
+from app.api import chatgpt_oauth as oauth
 from app.api.usage_routes import DailyLimitRequest
 from app.core.config import get_settings
 from app.database import get_db
@@ -36,21 +37,51 @@ def origin(request, required=False):
 def employee(request, db):
     header = request.headers.get("authorization", "")
     if not header.startswith("Bearer "):
-        raise HTTPException(401)
+        raise oauth.challenge()
     digest = hashlib.sha256(header[7:].encode()).hexdigest()
     user = db.scalar(select(UserAccount).join(McpCredential).where(
         McpCredential.digest == digest, UserAccount.is_active.is_(True)))
-    if not user:
-        raise HTTPException(401)
-    return user
+    if user:
+        return user, False
+    user = oauth.resolve(db, header[7:])
+    if user is None:
+        raise oauth.challenge()
+    return user, True
+
+
+def tool_specs(enabled, restricted):
+    for name,(model,description) in TOOLS.items():
+        if restricted and name not in {"estimate_event_query","submit_event_query","get_event_query"}:
+            continue
+        schema = model.model_json_schema()
+        if restricted and name == "estimate_event_query":
+            schema["properties"]["result_mode"]["enum"] = ["aggregate"]
+            for key in ("fields", "sample_size"):
+                schema["properties"].pop(key, None)
+            description = "仅估价客户端每日 PV/UV，默认昨天。事件必填。展示链接并等待本人批准。"
+        spec = dict(name=name, description=description, inputSchema=schema,
+                    annotations=dict(readOnlyHint=name not in {"estimate_event_query","submit_event_query"},
+                                     destructiveHint=False,openWorldHint=False))
+        if enabled:
+            schemes = [{"type":"oauth2","scopes":[oauth.SCOPE]}]
+            spec.update(securitySchemes=schemes, _meta={"securitySchemes":schemes})
+        yield spec
 
 
 @router.post("/mcp")
 def rpc(body: dict, request: Request, tasks: BackgroundTasks, response: Response, db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "no-store"
-    origin(request)
-    user = employee(request, db)
     method = body.get("method")
+    settings = get_settings()
+    enabled = settings.chatgpt_oauth_enabled
+    if not enabled or request.headers.get("origin") != "https://chatgpt.com":
+        origin(request)
+    discovery = method in ("initialize","notifications/initialized","ping","tools/list")
+    if enabled and discovery and not request.headers.get("authorization"):
+        user, chatgpt = None, True
+    else:
+        user, chatgpt = employee(request, db)
+    restricted = chatgpt and not settings.chatgpt_allow_details
     reply = {"jsonrpc":"2.0", "id":body.get("id")}
     params = body.get("params") or {}
     if body.get("jsonrpc") != "2.0" or not isinstance(params, dict) or not isinstance(method,str):
@@ -62,12 +93,11 @@ def rpc(body: dict, request: Request, tasks: BackgroundTasks, response: Response
         if version not in ("2025-03-26","2025-06-18","2025-11-25"):
             version = "2025-03-26"
         result = dict(protocolVersion=version, capabilities={"tools":{}},
-                      serverInfo={"name":"laicha", "version":"0.2.3"})
+                      serverInfo={"name":"laicha", "version":"0.2.4"})
     elif method == "ping":
         result = {}
     elif method == "tools/list":
-        result = {"tools":[dict(name=k, description=d, inputSchema=m.model_json_schema())
-                           for k,(m,d) in TOOLS.items()]}
+        result = {"tools":list(tool_specs(chatgpt, restricted))}
     elif method == "tools/call":
         name = params.get("name")
         if not isinstance(name,str) or name not in TOOLS:
@@ -75,6 +105,8 @@ def rpc(body: dict, request: Request, tasks: BackgroundTasks, response: Response
         failed = True
         try:
             args = TOOLS[name][0].model_validate(params.get("arguments",{}))
+            if restricted:
+                q.require_aggregate(db,user.id,name,args)
             if name == "estimate_event_query":
                 value = q.estimate(db,user,args)
             elif name == "submit_event_query":

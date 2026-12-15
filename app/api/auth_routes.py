@@ -124,7 +124,7 @@ def login(
         token,
         max_age=settings.auth_session_ttl_seconds,
         httponly=True,
-        secure=settings.app_env == "production",
+        secure=settings.app_env == "production" or settings.chatgpt_oauth_enabled,
         samesite="lax",
         path="/",
     )

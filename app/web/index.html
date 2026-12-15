@@ -1610,7 +1610,7 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.3</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.4</small>
         </div>
         <div class="topbar-spacer"></div>
         <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
@@ -1619,6 +1619,14 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <button type="button" id="switchView" class="switch-link">切换旧版</button>
         <button class="topbar-action" id="logoutButton" type="button">退出</button>
       </nav>
+      <section id="chatgptConnect" class="workflow-card" hidden style="padding:24px;line-height:1.8;max-width:680px;margin:7vh auto">
+        <strong style="font-size:18px">连接 ChatGPT 个人账号</strong>
+        <p id="chatgptScope"></p>
+        <p>仅在本人发起连接且公司允许向个人 ChatGPT 提供数据时授权。连接后可读取授权范围内的已有缓存；付费查询仍需逐笔确认。新连接会替换原连接。</p>
+        <button type="button" id="chatgptAllow" hidden style="padding:10px 18px;border-radius:8px;background:var(--mint);color:var(--contrast)">同意连接</button>
+        <button type="button" id="chatgptDeny" style="padding:10px 18px">取消</button>
+        <div role="status" id="chatgptStatus"></div>
+      </section>
       <section id="mcpReview" class="workflow-card" hidden style="padding:20px;overflow-wrap:anywhere">
         <strong>MCP · 费用确认</strong>
         <p id="mcpScope" style="line-height:1.8;white-space:pre-line"></p>
@@ -2286,10 +2294,43 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         }catch{hint.textContent='无法读取估价，请核对登录账号与链接。'}
       }
 
+      async function connectChatGPT(user) {
+        const params=location.hash.slice('#chatgpt='.length);
+        const allow=$('#chatgptAllow'), deny=$('#chatgptDeny'), status=$('#chatgptStatus');
+        $('#chatgptConnect').hidden=false;
+        allow.hidden=true;
+        deny.onclick=()=>location.replace('/');
+        try {
+          const res=await fetch('/oauth/policy');
+          if(!res.ok)throw Error();
+          const {policy,enabled}=await res.json();
+          const offline=(new URLSearchParams(params).get('scope')||'').split(' ').includes('offline_access');
+          $('#chatgptScope').textContent='来查账号：'+user.username+' · '+(policy==='details'?'允许聚合、获批明细和缓存分析':'仅允许 PV / UV 聚合查询')+(offline?' · 允许离线刷新':' · 访问有效期 1 小时');
+          if(!enabled){status.textContent='该账号未开通 ChatGPT，请联系管理员。';return}
+          const finish=async decision=>{
+            allow.disabled=deny.disabled=true;
+            try {
+              const reply=await fetch('/oauth/consent',{method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({params,decision,policy,username:user.username})});
+              if(!reply.ok)throw Error();
+              const {redirect}=await reply.json();
+              location.replace(redirect);
+            }catch{status.textContent='连接未完成，请关闭此页并从 ChatGPT 重新发起。'}
+          };
+          allow.hidden=false;
+          allow.onclick=()=>finish('approve');
+          deny.onclick=()=>finish('deny');
+        }catch{status.textContent='无法读取授权配置，请检查服务地址或重新登录。'}
+      }
+
       async function showApplication(user) {
         authScreen.hidden = true;
         appShell.hidden = false;
         userChip.textContent = `USER · ${user.username}`;
+        if(location.hash.startsWith('#chatgpt=')) {
+          document.querySelectorAll('#appShell > section:not(#chatgptConnect)').forEach(s=>s.hidden=true);
+          return connectChatGPT(user);
+        }
         showMcpReview();
         resetEstimate('当前仅展示评估入口，尚未调用 ODPS，也没有执行真实查询。');
         await startVisit();

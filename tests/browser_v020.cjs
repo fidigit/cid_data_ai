@@ -124,6 +124,12 @@ const assert=require('node:assert/strict');
     assert.equal(await page.innerText('#error'),'');
     await page.screenshot({path:'outputs/v022/mcp-admin.png'});
     assert.deepEqual(errors,[]);
-    console.log('PASS v0.2.3: 20 switches, one estimate, one submit, one download');
+    await page.route('**/oauth/policy',route=>route.fulfill({json:{enabled:true,policy:'aggregate'}}));
+    await page.goto('http://preview.local/#chatgpt=scope=laicha.query');
+    await page.waitForSelector('#chatgptAllow');
+    assert.match(await page.innerText('#chatgptScope'),/preview.*PV/);
+    assert.ok(await page.locator('#estimateButton').isHidden());
+    await page.screenshot({path:'outputs/v022/chatgpt.png'});
+    console.log('PASS v0.2.4: OAuth consent, 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

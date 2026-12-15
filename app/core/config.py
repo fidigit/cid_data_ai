@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     query_execution_mode: str = "thread"
     mcp_public_url: str = "http://127.0.0.1:8765"
     mcp_allowed_fields: str = ""
+    chatgpt_oauth_enabled: bool = False
+    chatgpt_allow_details: bool = False
 
     odps_access_id: str = ""
     odps_access_key_secret: str = ""

@@ -98,6 +98,19 @@ class McpCredential(Base):
     last_submit: Mapped[float] = mapped_column(Float, default=0)
 
 
+class ChatGPTLink(Base):
+    """Row existence is admin opt-in. Only digests are persisted."""
+    __tablename__ = "chatgpt_links"
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id"), primary_key=True)
+    pending: Mapped[str | None] = mapped_column(String(64), unique=True)
+    challenge: Mapped[str | None] = mapped_column(String(43))
+    code_until: Mapped[float] = mapped_column(default=0)
+    access: Mapped[str | None] = mapped_column(String(64), unique=True)
+    refresh: Mapped[str | None] = mapped_column(String(64), unique=True)
+    access_until: Mapped[float] = mapped_column(default=0)
+    refresh_until: Mapped[float] = mapped_column(default=0)
+
+
 class McpPolicy(Base):
     __tablename__ = "mcp_policy"
     id: Mapped[int] = mapped_column(primary_key=True)

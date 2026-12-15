@@ -184,7 +184,7 @@ def test_protocol_and_expiration(env):
     def rpc(method):
         return client.post("/mcp",headers={"Authorization":"Bearer 1"},
                            json={"jsonrpc":"2.0","method":method,"id":1}).json()["result"]
-    assert rpc("initialize")["serverInfo"]["version"]=="0.2.3"
+    assert rpc("initialize")["serverInfo"]["version"]=="0.2.4"
     assert len(rpc("tools/list")["tools"])==6
     args=dict(BASE,date_range={"start":"2025-02-01","end":"2025-02-08"})
     assert "error" in call(EST,args)

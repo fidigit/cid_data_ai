@@ -156,11 +156,29 @@ def owned(db, uid, eid):
     return plan
 
 
+def require_aggregate(db, uid, name, args):
+    # Enforce policy even for plans created earlier by the same user's legacy client.
+    if name == "estimate_event_query":
+        mode = args.result_mode
+    elif name == "submit_event_query":
+        mode = json.loads(owned(db, uid, args.estimate_id).summary)["result_mode"]
+    elif name == "get_event_query":
+        plan = db.scalar(select(McpPlan).filter_by(user_id=uid, job_id=str(args.job_id)))
+        if not plan:
+            raise Rejected("NOT_FOUND")
+        mode = json.loads(plan.summary)["result_mode"]
+    else:
+        mode = "details"
+    if mode != "aggregate":
+        raise Rejected("CHATGPT_AGGREGATE_ONLY")
+
+
 def submit(db, user, args, tasks, ip):
     uid, name = user.id, user.username
     # Acquire a write lock before reading quote/ledger, including on SQLite.
     db.execute(update(McpCredential).where(McpCredential.user_id == uid)
                .values(last_submit=McpCredential.last_submit))
+    db.expire_all()
     key = db.get(McpCredential, uid)
     plan = owned(db, uid, args.estimate_id)
     idem = hashlib.sha256(f"{uid}:{args.idempotency_key}".encode()).hexdigest()
