@@ -1539,7 +1539,55 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
  @media(max-width:800px){.query-criteria,.client-filters{grid-template-columns:minmax(0,1fr)}.brand{flex:auto}.tools{order:5;flex-basis:100%}.topbar{gap:4px}.workflow-card,.recent-panel,.analytics-panel{padding:16px}.client-event-input:not([hidden]){display:block}#addEventRow{padding:0}#receipt{flex-basis:100%}}
  @media(max-width:540px){dialog{padding:14px}.rule{grid-template-columns:96px minmax(0,1fr) 32px;gap:4px}.rule select{padding:0 4px}#fields button{font-size:12px}#receipt{grid-template-columns:1fr auto}#appShell .action-buttons button{padding:10px 12px}}
 }
-  </style>
+body.modern #appShell{
+ .recent-list{min-height:0}
+ .recent-panel:has(.recent-empty){padding-block:15px}
+ .workflow-card{padding-bottom:16px}
+ .workflow-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px}
+ .workspace{grid-column:1/-1;border-bottom:1px solid var(--line);margin-bottom:14px}
+ .client-filters{margin-bottom:18px}
+ .action-rail{grid-area:2/2;border:0;padding:0;min-height:0;margin:0}
+ .action-buttons{margin:0;padding:0;gap:10px}
+ .action-buttons button{height:40px;min-height:40px;padding:0 20px;font-size:14px}
+ #result{grid-area:2/1;margin:0;padding:0;min-height:0;display:flex;align-items:center;gap:8px;line-height:1.6}
+ #result::before{content:'i';display:grid;place-items:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font:italic bold 12px Georgia;flex:none}
+ .workflow-body:has(#receipt[data-state=ready]) .action-rail{grid-column:1/-1}
+ .workflow-body:has(#receipt[data-state=ready]) #result{grid-area:3/1/4/-1;margin-top:8px}
+ #result{overflow-wrap:anywhere;flex-wrap:wrap}
+ #estimateButton{min-width:164px}
+ .analytics-panel:has(#missingEvents:not([hidden])) #emptyStats{display:none}
+ .recent-panel,.analytics-panel{padding:18px 26px}
+ .recent-panel header,.analytics-panel .panel-head{margin:0;padding:0;display:flex;align-items:center;justify-content:space-between;min-height:28px;gap:10px;letter-spacing:0;text-transform:none;border:0}
+ .recent-panel h2,#analyticsTitle{margin:0;font:600 16px/24px var(--display);display:flex;gap:10px;align-items:center;white-space:nowrap}
+ .recent-panel header span,#analyticsRange{font:12px var(--display);color:var(--muted);letter-spacing:0;text-transform:none}
+ .recent-panel:has(.recent-empty){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px}
+ .recent-panel:has(.recent-empty) header{display:contents}
+ .recent-panel:has(.recent-empty) header span{display:none}
+ .recent-empty{padding:0 0 0 22px;border:0;border-left:1px solid var(--line);line-height:22px;font-size:13px;margin:0;min-height:0;text-align:left}
+ .recent-row:first-child{margin-top:14px}
+ .recent-row{min-height:54px;padding:8px 0}
+ .analytics-panel .panel-head>span:not(#analyticsRange){display:none}
+ .analytics-panel:not(.populated) :is(.analytics-body,#analyticsRange){display:none}
+ .analytics-panel.populated .analytics-body{margin-top:15px}
+ .analytics-panel.populated #emptyStats{display:none}
+ #emptyStats{margin-top:14px;border-radius:9px;background:var(--wash);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:21px 12px;color:var(--muted);text-align:center;font-size:13px}
+ .symbol{color:var(--mint)}
+ #analyticsTitle{margin-right:auto}
+ #analyticsRange{order:0}
+ @media(max-width:800px){
+ .workflow-body{grid-template-columns:1fr;gap:10px}
+ .action-rail{grid-area:3/1}
+ .workflow-body:has(#receipt[data-state=ready]) #result{grid-area:2/1}.workspace{margin-bottom:0}
+ .action-buttons button{flex:auto}
+ .recent-panel,.analytics-panel{padding:14px 16px}
+ .recent-panel:has(.recent-empty){grid-template-columns:1fr auto;gap:8px}
+ .recent-list{grid-column:1/-1}.recent-empty{padding:0;border:0}
+ .recent-panel header span{display:none}
+ }
+}
+
+body:not(.modern) :is(.symbol,#emptyStats){display:none}
+</style>
   </head>
   <body class="modern" data-p="1">
     <section class="auth-screen" id="authScreen">
@@ -1562,7 +1610,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.1</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.2</small>
         </div>
         <div class="topbar-spacer"></div>
         <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
@@ -1654,7 +1702,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
             <p class="action-explainer"><span aria-hidden="true">◷</span><span><strong>安全查询门禁</strong><small id="gateCopy">请先完成费用评估，再决定是否导出数据。</small></span></p>
             <div class="gate" id="gate" data-open="false" aria-label="查询门禁">◇</div>
             <div class="action-buttons">
-              <button id="estimateButton" type="button">下一步：费用评估 <span aria-hidden="true">→</span></button>
+              <button id="estimateButton" type="button">费用评估 <span aria-hidden="true">→</span></button>
               <section class="receipt receipt-inline" id="receipt" data-state="idle" aria-label="费用评估回执" aria-live="polite">
                 <div class="receipt-fact receipt-success"><strong id="statusText">等待评估</strong></div>
                 <div class="receipt-fact receipt-partition"><small>查询分区</small><span id="partitions">—</span></div>
@@ -1664,17 +1712,17 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
             </div>
           </section>
 
-          <div class="result-panel" id="result" data-state="idle" aria-live="polite">输入事件编码并选择日期后，即可开始费用评估。</div>
+          <div class="result-panel" id="result" data-state="idle" aria-live="polite">先评估费用，确认后再查询。</div>
         </div>
       </section>
 
       <section class="recent-panel" aria-labelledby="recentTitle">
-        <header><h2 id="recentTitle">最近查询</h2><span>仅保存在当前浏览器</span></header>
-        <div class="recent-list" id="recentQueries"><p class="recent-empty">暂无查询记录，完成一次费用评估后会显示在这里。</p></div>
+        <header><h2 id="recentTitle"><svg class="symbol" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>最近查询</h2><span>仅保存在当前浏览器</span></header>
+        <div class="recent-list" id="recentQueries"><p class="recent-empty">暂无记录，评估后可在这里复用查询条件。</p></div>
       </section>
       <section class="analytics-panel" id="analyticsPanel" aria-labelledby="analyticsTitle">
-        <header class="panel-head"><strong id="analyticsTitle">PV / UV analytics</strong><span>按 dt 聚合结果</span><span id="analyticsRange">RANGE · —</span></header>
-        <p id="missingEvents" class="missing-events" role="status" hidden></p>
+        <header class="panel-head"><strong id="analyticsTitle"><svg class="symbol" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v17h18M8 15v-5m5 5V5m5 10V8"/></svg><span id="headingText">PV / UV 趋势</span></strong><span>按 dt 聚合结果</span><span id="analyticsRange">RANGE · —</span></header>
+        <div id="emptyStats"><svg width="104" height="43" viewBox="0 0 104 43" fill="var(--mint)" aria-hidden="true"><rect x="5" y="29" width="9" height="11" rx="2.5" opacity="0.16"/><rect x="19" y="19" width="9" height="21" rx="2.5" opacity="0.24"/><rect x="33" y="24" width="9" height="16" rx="2.5" opacity="0.18"/><rect x="47" y="9" width="9" height="31" rx="2.5" opacity="0.42"/><rect x="61" y="16" width="9" height="24" rx="2.5" opacity="0.29"/><rect x="75" y="3" width="9" height="37" rx="2.5" opacity="0.75"/><rect x="89" y="13" width="9" height="27" rx="2.5" opacity="0.46"/><path stroke="var(--line)" d="M0 41H104"/></svg>查询完成后，这里会显示每日 PV、UV 趋势和明细表。</div><p id="missingEvents" class="missing-events" role="status" hidden></p>
         <div class="analytics-body">
           <div>
             <div class="chart-controls"><details class="event-selector"><summary id="eventSelectionLabel">显示事件</summary><div id="eventSelections"></div></details><div class="metric-toggle" role="group" aria-label="图表指标"><button type="button" data-metric="pv" aria-pressed="true">PV</button><button type="button" data-metric="uv" aria-pressed="false">UV</button></div></div>
@@ -2059,7 +2107,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
         if (!items.length) {
           const empty = document.createElement('p');
           empty.className = 'recent-empty';
-          empty.textContent = '暂无查询记录，完成一次费用评估后会显示在这里。';
+          empty.textContent = '暂无记录，评估后可在这里复用查询条件。';
           recentQueries.appendChild(empty);
           return;
         }
@@ -2115,7 +2163,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
         estimatedEndDate = null;
         estimateExpiresAt = 0;
         submitButton.disabled = true;
-        estimateButton.textContent = '下一步：费用评估 →';
+        estimateButton.textContent = '费用评估 →';
         submitButton.textContent = '查询 →';
         gate.dataset.open = 'false';
         gate.textContent = '◇';
@@ -2268,6 +2316,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
       window.addEventListener('resize',()=>{if(!analyticsPanel.hidden)renderAnalytics(analyticsData,analyticsText);});
       function renderAnalytics(rows, rangeText) {
         analyticsData=rows;analyticsText=rangeText;
+        analyticsPanel.classList.toggle('populated', rows.length > 0);
         document.querySelectorAll('[data-metric]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.metric===chartMetric)));
         pvUvChart.setAttribute('aria-label',`${chartMetric.toUpperCase()} 每日统计`);
         analyticsRows.replaceChildren();
@@ -2433,7 +2482,7 @@ dialog::backdrop{background:#080f1566}dialog header button,.month button{font-si
           setResult(`${failure.code} · ${failure.message}`, 'error');
         } finally {
           estimateButton.disabled = false;
-          estimateButton.textContent = estimateToken ? '重新评估' : '下一步：费用评估 →';
+          estimateButton.textContent = estimateToken ? '重新评估' : '费用评估 →';
         }
       });
 

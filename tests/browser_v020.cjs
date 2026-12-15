@@ -38,6 +38,10 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator('#font').count(),0);
     assert.equal(await page.evaluate(async()=> (await document.fonts.load('14px "DM Sans"', 'PV 123')).length),1);
     assert.match(await page.locator('#dates').evaluate(el=>getComputedStyle(el).fontFamily),/DM Sans.*Microsoft YaHei/);
+    fs.mkdirSync('outputs/v022',{recursive:true});
+    assert.ok(await page.locator('#emptyStats').isVisible());
+    assert.ok(await page.locator('.analytics-body').isHidden());
+    await page.screenshot({path:'outputs/v022/initial.png',fullPage:true});
     await page.fill('#clientEventCode','160036');
     fs.mkdirSync('outputs/v020',{recursive:true});
     await click('#dates');await click('[data-act="3"]');
@@ -94,6 +98,6 @@ const assert=require('node:assert/strict');
     await click('#resetView');
     assert.equal(await page.locator('#clientEventCode').inputValue(),'');
     assert.deepEqual(errors,[]);
-    console.log('PASS v0.2.1: 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.2: 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
