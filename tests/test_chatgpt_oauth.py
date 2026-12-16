@@ -114,6 +114,39 @@ def test_approved_aggregate_and_retries(enabled):
     assert len(fake.calls)==1
 
 
+@pytest.mark.parametrize("site", ["http://172.18.141.126:8765", BASE_URL])
+def test_member_cookie_and_personal_mcp(enabled, monkeypatch, site):
+    from app.api import auth_routes
+    from app.models import UserAccount
+    from app.services.auth import hash_password
+
+    client, call, sessions, fake = enabled
+    settings = mcp.get_settings()
+    settings.app_env = "production"
+    settings.mcp_public_url = site
+    monkeypatch.setattr(auth_routes, "get_settings", lambda: settings)
+    client.app.include_router(auth_routes.router)
+    del client.app.dependency_overrides[auth_routes.get_current_user]
+    with sessions() as db:
+        db.get(UserAccount, 1).password_hash = hash_password("test-password")
+        db.commit()
+    plan = call(EST, BASE)
+    url = site + "/api/v1/mcp/plans/" + plan["estimate_id"]
+    assert client.get(url).status_code == 401
+    login = client.post(site+"/api/v1/auth/login", json=dict(username="u1", password="test-password"))
+    assert login.is_success
+    cookie = login.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=lax" in cookie
+    assert ("; secure" in cookie) == site.startswith("https:")
+    assert client.get(site+"/api/v1/auth/me").json()["username"] == "u1"
+    assert client.get(url).json()["normalized_query"]["events"] == ["160036"]
+    assert client.post(url+"/approve", headers={"Origin":"http://other.test"}).status_code == 403
+    assert client.post(url+"/approve", headers={"Origin":site}).is_success
+    assert not fake.calls
+    assert client.post(site+"/api/v1/auth/logout").is_success
+    assert client.get(url).status_code == 401
+
+
 def test_https_and_secret_required(enabled):
     client,*_=enabled
     settings=mcp.get_settings()

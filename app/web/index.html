@@ -1610,7 +1610,7 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.4</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.5</small>
         </div>
         <div class="topbar-spacer"></div>
         <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
@@ -2269,7 +2269,15 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         hint.textContent='正在核对估价…';
         try{
           const res=await fetch(path);
-          if(!res.ok)throw Error();
+          if(res.status===401)return showLogin('请登录发起估价的账号，登录后将继续核对费用。');
+          if(res.status===404 || res.status===422){
+            hint.textContent='当前账号下找不到这笔估价，请切换到发起估价的账号或检查链接。';
+            return;
+          }
+          if(!res.ok){
+            hint.textContent='读取估价失败（HTTP '+res.status+'），请稍后刷新。';
+            return;
+          }
           const plan=await res.json(), q=plan.normalized_query;
           const mode={aggregate:'仅 PV / UV',sample:'前 N 行样本',details:'明细'}[q.result_mode];
           $('#mcpScope').textContent=[
@@ -2285,13 +2293,18 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
             button.disabled=true;
             try{
               const reply=await fetch(path+'/approve',{method:'POST'});
-              if(!reply.ok)throw Error();
+              if(reply.status===401)return showLogin('登录已失效，请重新登录后核对费用。');
+              if(!reply.ok){
+                hint.textContent=reply.status===409?'估价已过期、已提交或不存在，请刷新核对。':
+                  reply.status===403?'确认页来源不匹配，请使用原始确认链接。':'批准失败（HTTP '+reply.status+'），请刷新核对。';
+                return;
+              }
               button.hidden=true;
               hint.textContent='已批准，请返回模型提交。';
             }catch{hint.textContent='未批准，请核对来源、账号和有效期。'}
             finally{button.disabled=false}
           };
-        }catch{hint.textContent='无法读取估价，请核对登录账号与链接。'}
+        }catch{hint.textContent='无法读取估价，请检查网络连接并刷新重试。'}
       }
 
       async function connectChatGPT(user) {
@@ -2338,8 +2351,8 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
 
       async function initializeAuth() {
         try {
-          const response = await fetch('/api/v1/auth/me');
-          if (!response.ok) return showLogin();
+          const response = await fetch('/api/v1/auth/me',{cache:'no-store'});
+          if (!response.ok) return showLogin(new URLSearchParams(location.search).has('mcp')?'请登录发起估价的账号，登录后将继续核对费用。':'');
           await showApplication(await readPayload(response));
         } catch {
           showLogin('无法连接后端服务，请确认服务已启动。');
@@ -2359,7 +2372,12 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
           });
           const payload = await readPayload(response);
           if (!response.ok) throw new Error(payload.detail || '登录失败。');
-          await showApplication(payload);
+          const check = await fetch('/api/v1/auth/me',{cache:'no-store'});
+          if (check.status === 401) return showLogin('登录凭证未生效，请检查浏览器 Cookie 设置和访问地址（HTTP / HTTPS）。');
+          if (!check.ok) return showLogin('无法验证登录状态，请稍后重试。');
+          const session = await check.json();
+          if (session.username !== payload.username) return showLogin('当前会话账号不一致，请重新登录。');
+          await showApplication(session);
         } catch (error) {
           loginError.textContent = error.message || '登录失败。';
         } finally {

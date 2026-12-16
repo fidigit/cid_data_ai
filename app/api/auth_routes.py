@@ -3,13 +3,14 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
+from ipaddress import IPv4Address, IPv4Network
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.database import get_db
 from app.models import UserAccount
 from app.services.auth import (
@@ -26,6 +27,23 @@ _ATTEMPT_WINDOW_SECONDS = 300
 _MAX_ATTEMPTS = 5
 _attempts: dict[str, deque[float]] = defaultdict(deque)
 _attempt_lock = threading.Lock()
+_LAN_NETWORKS = tuple(IPv4Network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+
+
+def _secure_cookie(request: Request, settings: Settings) -> bool:
+    if request.url.scheme == "https":
+        return True
+    # Only the explicitly configured private HTTP origin may override production
+    # protection. A public HTTPS proxy must never downgrade its session cookie.
+    if str(request.base_url).rstrip("/") == settings.mcp_public_url.rstrip("/"):
+        try:
+            host = IPv4Address(request.url.hostname or "")
+        except ValueError:
+            pass
+        else:
+            if any(host in network for network in _LAN_NETWORKS):
+                return False
+    return settings.app_env == "production" or settings.mcp_public_url.startswith("https://")
 
 
 class LoginRequest(BaseModel):
@@ -124,7 +142,7 @@ def login(
         token,
         max_age=settings.auth_session_ttl_seconds,
         httponly=True,
-        secure=settings.app_env == "production" or settings.chatgpt_oauth_enabled,
+        secure=_secure_cookie(request, settings),
         samesite="lax",
         path="/",
     )
@@ -137,9 +155,9 @@ def login(
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(response: Response) -> None:
+def logout(request: Request, response: Response) -> None:
     settings = get_settings()
-    response.delete_cookie(settings.auth_cookie_name, path="/")
+    response.delete_cookie(settings.auth_cookie_name, path="/", secure=_secure_cookie(request, settings))
 
 
 @router.get("/me", response_model=CurrentUserResponse)

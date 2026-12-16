@@ -93,7 +93,7 @@ def rpc(body: dict, request: Request, tasks: BackgroundTasks, response: Response
         if version not in ("2025-03-26","2025-06-18","2025-11-25"):
             version = "2025-03-26"
         result = dict(protocolVersion=version, capabilities={"tools":{}},
-                      serverInfo={"name":"laicha", "version":"0.2.4"})
+                      serverInfo={"name":"laicha", "version":"0.2.5"})
     elif method == "ping":
         result = {}
     elif method == "tools/list":

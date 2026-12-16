@@ -108,7 +108,20 @@ const assert=require('node:assert/strict');
           version_mode:'greater_equal',result_mode:'details',cap:200000,fields:['sys','ver']}}});
     });
     await page.setViewportSize({width:1400,height:1000});
+    let sessionReady=false;
+    await page.route('**/api/v1/auth/me',route=>sessionReady
+      ?route.fulfill({json:{username:'preview',role:'member'}})
+      :route.fulfill({status:401,json:{detail:'请先登录。'}}));
+    await page.route('**/api/v1/auth/login',route=>route.fulfill({json:{username:'preview',role:'member'}}));
     await page.goto('http://preview.local/?mcp=example');
+    await page.fill('#loginUsername','preview');
+    await page.fill('#loginPassword','isolated-test');
+    await click('#loginButton');
+    await page.getByText(/登录凭证未生效/).waitFor();
+    assert.equal(await page.isVisible('#mcpApprove'),false);
+    sessionReady=true;
+    await page.fill('#loginPassword','isolated-test');
+    await click('#loginButton');
     await page.waitForSelector('#mcpApprove');
     assert.match(await page.innerText('#mcpScope'),/1\.0706/);
     await page.screenshot({path:'outputs/v022/mcp.png'});
@@ -130,6 +143,6 @@ const assert=require('node:assert/strict');
     assert.match(await page.innerText('#chatgptScope'),/preview.*PV/);
     assert.ok(await page.locator('#estimateButton').isHidden());
     await page.screenshot({path:'outputs/v022/chatgpt.png'});
-    console.log('PASS v0.2.4: OAuth consent, 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.5: OAuth consent, 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
