@@ -103,7 +103,7 @@ const assert=require('node:assert/strict');
         approvals++;
         return route.fulfill({json:{approved:true}});
       }
-      return route.fulfill({json:{estimated_cny:'1.0706',expires_at:Date.now()/1000+600,
+      return route.fulfill({json:{estimated_cny:'15.0000',approval_required:true,expires_at:Date.now()/1000+600,
         normalized_query:{events:['160036'],start:'20261210',end:'20261210',versions:['16.7.1'],
           version_mode:'greater_equal',result_mode:'details',cap:200000,fields:['sys','ver']}}});
     });
@@ -123,7 +123,7 @@ const assert=require('node:assert/strict');
     await page.fill('#loginPassword','isolated-test');
     await click('#loginButton');
     await page.waitForSelector('#mcpApprove');
-    assert.match(await page.innerText('#mcpScope'),/1\.0706/);
+    assert.match(await page.innerText('#mcpScope'),/15\.0000/);
     await page.screenshot({path:'outputs/v022/mcp.png'});
     await click('#mcpApprove');
     await page.waitForSelector('#mcpApprove',{state:'hidden'});
@@ -143,6 +143,6 @@ const assert=require('node:assert/strict');
     assert.match(await page.innerText('#chatgptScope'),/preview.*PV/);
     assert.ok(await page.locator('#estimateButton').isHidden());
     await page.screenshot({path:'outputs/v022/chatgpt.png'});
-    console.log('PASS v0.2.5: OAuth consent, 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.6: OAuth consent, 20 switches, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

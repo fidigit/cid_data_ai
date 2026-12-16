@@ -24,6 +24,7 @@ from app.services import mcp_cache as cache
 from app.services.mcp_cache import Rejected
 
 ZONE = ZoneInfo("Asia/Shanghai")
+APPROVAL_THRESHOLD_UNITS = 15 * 10_000  # Same rounded units as the budget ledger.
 
 
 class Strict(BaseModel):
@@ -144,9 +145,11 @@ def estimate(db, user, v):
 
 
 def public_plan(eid, summary, units, expires):
+    required = units >= APPROVAL_THRESHOLD_UNITS
     return dict(estimate_id=eid, estimated_cny=f"{units/10000:.4f}", expires_at=expires,
+                approval_required=required,
                 normalized_query={k:v for k,v in summary.items() if k not in ("project","endpoint")},
-                confirmation_url=get_settings().mcp_public_url.rstrip("/") + "/?mcp=" + eid)
+                confirmation_url=(get_settings().mcp_public_url.rstrip("/") + "/?mcp=" + eid) if required else None)
 
 
 def owned(db, uid, eid):
@@ -187,8 +190,10 @@ def submit(db, user, args, tasks, ip):
     if plan.job_id:
         return dict(job_id=plan.job_id, status=db.get(QueryJob, plan.job_id).status.value)
     now = time.time()
-    if not plan.approved or plan.expires <= now:
-        raise Rejected("ESTIMATE_EXPIRED" if plan.expires <= now else "APPROVAL_REQUIRED")
+    if plan.expires <= now:
+        raise Rejected("ESTIMATE_EXPIRED")
+    if plan.units >= APPROVAL_THRESHOLD_UNITS and not plan.approved:
+        raise Rejected("APPROVAL_REQUIRED")
     if key.last_submit > now-60:
         raise Rejected("SUBMIT_RATE_LIMIT_60S")
     policy = db.get(McpPolicy, 1, with_for_update=True)

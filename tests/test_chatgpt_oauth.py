@@ -106,8 +106,7 @@ def test_approved_aggregate_and_retries(enabled):
     quote=invoke(EST,BASE)
     eid=quote["estimate_id"]
     args=dict(estimate_id=eid,idempotency_key=eid)
-    assert invoke(SUB,args)["error"]=="APPROVAL_REQUIRED"
-    assert client.post(f"/api/v1/mcp/plans/{eid}/approve",headers={"Origin":BASE_URL}).is_success
+    assert quote["approval_required"] is False
     job=invoke(SUB,args)["job_id"]
     assert invoke(SUB,args)["job_id"]==job
     assert invoke("get_event_query",{"job_id":job})["rows"][0][-2:]==[4,2]

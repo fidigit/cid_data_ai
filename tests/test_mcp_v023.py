@@ -90,8 +90,8 @@ def test_twenty(env):
     quote=call(EST,BASE)
     assert quote["normalized_query"]["days"]==1
     eid=quote["estimate_id"]
-    assert call(SUB,dict(estimate_id=eid,idempotency_key=eid))["error"]=="APPROVAL_REQUIRED"
-    args=approve(client,eid)
+    assert quote["approval_required"] is False and quote["confirmation_url"] is None
+    args=dict(estimate_id=eid,idempotency_key=eid)
     assert call(SUB,args,2)["error"]=="NOT_FOUND"
     with ThreadPoolExecutor(20) as pool:
         replies=list(pool.map(lambda _:call(SUB,args),range(20)))
@@ -122,7 +122,7 @@ def test_cache(env,mode):
     for field in ("ip","value2","user_id"):
         assert "error" in call(EST,dict(args,fields=[field]))
     eid=call(EST,args)["estimate_id"]
-    job=dict(job_id=call(SUB,approve(client,eid))["job_id"])
+    job=dict(job_id=call(SUB,dict(estimate_id=eid,idempotency_key=eid))["job_id"])
     first=call("get_event_sample",dict(job,limit=1))
     assert first["next_offset"]==1 and first["rows"][0][1]=="[redacted]"
     assert "raw-device" not in str(first)
@@ -140,6 +140,31 @@ def test_cache(env,mode):
         db.get(McpPlan,eid).cache_until=time.time()-1
         db.commit()
     assert call("get_event_sample",job)["error"]=="CACHE_EXPIRED"
+
+
+@pytest.mark.parametrize("price,required", [(14.9999,False),(14.99991,True),(15,True),(15.0001,True)])
+def test_approval_threshold(env,price,required):
+    client,call,sessions,fake=env
+    q.get_settings().cost_estimate_price_per_gib_cny=price
+    with sessions() as db:
+        db.get(McpPolicy,1).daily_units=500000
+        db.commit()
+    quote=call(EST,BASE)
+    eid=quote["estimate_id"]
+    args=dict(estimate_id=eid,idempotency_key=eid)
+    assert quote["approval_required"] is required
+    assert bool(quote["confirmation_url"]) is required
+    assert not fake.calls
+    if required:
+        assert call(SUB,args)["error"]=="APPROVAL_REQUIRED"
+    with sessions() as db:
+        assert db.get(McpPlan,eid).reserved_day is None
+        assert db.query(QueryJob).count()==0
+    if required:
+        approve(client,eid)
+    job=call(SUB,args)["job_id"]
+    assert call(SUB,args)["job_id"]==job
+    assert len(fake.calls)==1
 
 
 def test_limits(env):
@@ -174,7 +199,8 @@ def test_admin_and_daily_sum(env):
         key=db.get(McpCredential,1)
         key.last_submit=key.last_estimate=0
         db.commit()
-    second=approve(client,call(EST,BASE)["estimate_id"])
+    eid=call(EST,BASE)["estimate_id"]
+    second=dict(estimate_id=eid,idempotency_key=eid)
     assert call(SUB,second)["error"]=="MCP_BUDGET_EXCEEDED"
     assert len(fake.calls)==1
 
@@ -184,7 +210,7 @@ def test_protocol_and_expiration(env):
     def rpc(method):
         return client.post("/mcp",headers={"Authorization":"Bearer 1"},
                            json={"jsonrpc":"2.0","method":method,"id":1}).json()["result"]
-    assert rpc("initialize")["serverInfo"]["version"]=="0.2.5"
+    assert rpc("initialize")["serverInfo"]["version"]=="0.2.6"
     assert len(rpc("tools/list")["tools"])==6
     args=dict(BASE,date_range={"start":"2025-02-01","end":"2025-02-08"})
     assert "error" in call(EST,args)

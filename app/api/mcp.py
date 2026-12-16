@@ -18,9 +18,11 @@ from app.models import McpCredential, McpPlan, McpPolicy, UserAccount
 from app.services import mcp_queries as q
 
 router = APIRouter()
+QUOTE_FLOW = ("只估价或要求等确认时，展示估价后停止。用户要求查询时，若 approval_required=false（低于15元），"
+              "直接调用 submit_event_query；否则展示 confirmation_url，等待本人在网页批准后再提交。")
 TOOLS = {
-    "estimate_event_query": (q.Estimate, "仅估价。默认昨天客户端 PV/UV，CID 必填。sample 为前 N 行，details 为明细。展示确认链接并等待本人批准。"),
-    "submit_event_query": (q.Submit, "仅提交已获本人确认的估价。网络重试沿用原参数。"),
+    "estimate_event_query": (q.Estimate, "仅估价。默认昨天客户端 PV/UV，CID 必填。sample 为前 N 行，details 为明细。" + QUOTE_FLOW),
+    "submit_event_query": (q.Submit, "执行付费查询。低于15元免网页批准，15元及以上必须本人网页批准。仅估价时禁止提交。用 estimate_id 作为 idempotency_key，重试沿用原参数。"),
     "get_event_query": (q.Page, "查看任务状态；聚合模式返回分页 PV/UV。"),
     "get_event_sample": (q.Page, "读取已批准的样本或明细缓存，默认100行，非随机。"),
     "get_event_details": (q.Page, "只读本人明细缓存，每页最多500行。"),
@@ -58,7 +60,7 @@ def tool_specs(enabled, restricted):
             schema["properties"]["result_mode"]["enum"] = ["aggregate"]
             for key in ("fields", "sample_size"):
                 schema["properties"].pop(key, None)
-            description = "仅估价客户端每日 PV/UV，默认昨天。事件必填。展示链接并等待本人批准。"
+            description = "仅估价客户端每日 PV/UV，默认昨天。事件必填。" + QUOTE_FLOW
         spec = dict(name=name, description=description, inputSchema=schema,
                     annotations=dict(readOnlyHint=name not in {"estimate_event_query","submit_event_query"},
                                      destructiveHint=False,openWorldHint=False))
@@ -93,7 +95,7 @@ def rpc(body: dict, request: Request, tasks: BackgroundTasks, response: Response
         if version not in ("2025-03-26","2025-06-18","2025-11-25"):
             version = "2025-03-26"
         result = dict(protocolVersion=version, capabilities={"tools":{}},
-                      serverInfo={"name":"laicha", "version":"0.2.5"})
+                      serverInfo={"name":"laicha", "version":"0.2.6"})
     elif method == "ping":
         result = {}
     elif method == "tools/list":

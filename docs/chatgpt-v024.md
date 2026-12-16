@@ -36,11 +36,11 @@ CHATGPT_ALLOW_DETAILS=false
 
 ## 3. 本人连接
 
-ChatGPT 网页版 Plugins → + → Add custom MCP server → Tunnel 选择对应隧道 → OAuth（选择 CIMD，不填写个人令牌或客户端密钥）。核实风险提示后创建、安装私有插件。登录来查并确认员工账号、数据范围后授权。授权只允许调用工具，不是批准费用。
+ChatGPT 网页版 Plugins → + → Add custom MCP server → Tunnel 选择对应隧道 → OAuth（选择 CIMD，不填写个人令牌或客户端密钥）。核实风险提示后创建、安装私有插件。登录来查并确认员工账号、数据范围后授权。授权后单笔低于 ¥15 可直接付费执行，¥15 及以上仍须本人网页批准。
 
 - 只接受 [ChatGPT 已公布客户端](https://chatgpt.com/oauth/client.json) 对应的稳定 ID 与 https://chatgpt.com/connector_platform_oauth_redirect。采用 S256 PKCE、iss 和 resource 绑定。若页面给出的标识或回调不同，当前模式不支持，不要通配回调。仅支持公共客户端 none，不支持 DCR、private_key_jwt。
-- 访问令牌 1 小时；申请 offline_access 时发放30天轮换刷新令牌。每位来查员工仅保留一个当前连接。默认三个工具：估价、已批准提交、查询结果。管理员设置 CHATGPT_ALLOW_DETAILS=true 会全局放开已授权员工的其他三个缓存工具，仍受 MCP_ALLOWED_FIELDS 约束；需重新授权。个人账号可读本人此前已授权范围内的缓存，开通前审查数据范围。
+- 访问令牌 1 小时；申请 offline_access 时发放30天轮换刷新令牌。每位来查员工仅保留一个当前连接。默认三个工具：估价、提交、查询结果。管理员设置 CHATGPT_ALLOW_DETAILS=true 会全局放开已授权员工的其他三个缓存工具，仍受 MCP_ALLOWED_FIELDS 约束；需重新授权。个人账号可读本人此前已授权范围内的缓存，开通前审查数据范围。
 - 隧道只用于 MCP，不自动发布整个 OAuth 服务器。授权页面需要员工浏览器能访问；若令牌交换或发现失败，核对授权服务可达性、实际资源标识、回调与来源。不要禁用认证、绕过 TLS 或直接开放 8765。
-- 首次测试：“只调用 estimate_event_query，估价昨天客户端 CID 包含 160036 的每日 PV/UV，展示金额及确认链接后停止。”检查后台询价后，再由本人决定是否逐笔批准。费用、限频、缓存见 [MCP 操作说明](mcp-v023.md)。
+- 首次测试：“只调用 estimate_event_query，估价昨天客户端 CID 包含 160036 的每日 PV/UV，展示金额及适用的确认链接后停止。”检查后台询价，确认没有提交。费用、限频、缓存见 [MCP 操作说明](mcp-v023.md)。
 
 参考：[官方隧道指南](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) · [OAuth](https://developers.openai.com/apps-sdk/build/auth) · [插件创建](https://developers.openai.com/api/docs/guides/custom-mcp-server)。

@@ -27,14 +27,14 @@
 
 ## 调用
 
-先调用 estimate_event_query，只展示估价和链接。默认昨天（北京时间），可显式传 date_range.start/end（YYYY-MM-DD，昨天以前含昨天，最多 7 个完整自然日）。仅客户端，1–50 个事件，按网页规则无后缀包含、有后缀精确。版本可省略，支持 greater_equal、greater、exclude、enum。
+先调用 estimate_event_query。用户只要求估价或等待确认时，展示金额后停止，不得自动提交。默认昨天（北京时间），可显式传 date_range.start/end（YYYY-MM-DD，昨天以前含昨天，最多 7 个完整自然日）。仅客户端，1–50 个事件，按网页规则无后缀包含、有后缀精确。版本可省略，支持 greater_equal、greater、exclude、enum。
 
 ```json
 {"events":[{"code":"160036"}],"filters":{"version":{"mode":"greater_equal","values":["16.7.1"]}},"result_mode":"details","fields":["dt","cid_parm","sys","ver"]}
 ```
 
-- aggregate 默认只查每日 PV/UV（不传 fields）；sample 为最多 sample_size 行（默认100，最多500）的前 N 行，非随机；details 最多20万行，受已有 MAX_EXPORT_ROWS 限制。一次批准只运行相应的一份 SQL。更换模式、字段或条件必须新估价。
-- 本人打开 confirmation_url，核对后点击批准。批准不自动提交；模型再调用 submit_event_query，传 estimate_id 和稳定的 idempotency_key（可直接使用 estimate_id）。估价有效期 600 秒。每人新估价、新提交各限 60 秒一次；重试已提交的估价返回原任务。允许重新估价后再次付费。
+- aggregate 默认只查每日 PV/UV（不传 fields）；sample 为最多 sample_size 行（默认100，最多500）的前 N 行，非随机；details 最多20万行，受已有 MAX_EXPORT_ROWS 限制。一次提交只运行相应的一份 SQL。更换模式、字段或条件必须新估价。
+- 用户要求执行时，单笔预估低于 ¥15（approval_required=false，confirmation_url 为空）可直接提交；¥15 及以上须返回 confirmation_url 并等待本人网页批准。估价及网页批准本身不执行 SQL；模型调用 submit_event_query，传 estimate_id 和稳定的 idempotency_key（可直接使用 estimate_id）。估价有效期 600 秒。每人新估价、新提交各限 60 秒一次；重试已提交的估价返回原任务。允许重新估价后再次付费。
 - get_event_query 传 job_id 查看状态和聚合结果。get_event_sample 读样本或明细，get_event_details 只读明细。均支持 offset、limit（默认100，最大500）。读取 content[0].text 中的 JSON，按 columns 解释 rows；沿 next_offset 翻页，null 结束。行数据约 48KB/页。
 - analyze_event_result 示例：`{"job_id":"任务UUID","group_by":["sys"],"metrics":["count","percentage"],"limit":20}`。只分析本人已批准的样本或明细，统计基数是实际缓存行数而非全表。possibly_truncated=true 表示达到行上限，不能据此断言已覆盖全量。缓存读取和分析不会运行 ODPS。
 - 预估按扫描量和内部单价向上取至 0.0001 元，单次不得超过 50 元，非云账单硬封顶。按北京时间提交日预留。后台 Query / SQL 显示员工、来源、条件与执行计划；所有登录员工可查看 SQL，不能借此获取别人的缓存。不要在筛选条件里传隐私或密钥。
