@@ -33,7 +33,7 @@ details[open] summary:before{content:'−'}
 .stat strong{font-size:clamp(16px,2vw,27px);overflow-wrap:anywhere}
 @media(max-width:600px){.stat strong,.stat:last-child strong{font-size:17px}.switch{gap:8px}.switch button{font-size:13px}.tools{flex-wrap:wrap}.cost{flex-wrap:wrap}}
 </style><body data-p="1">
-<nav><img src="/assets/laicha.svg" width="26" alt=""><b>来查</b><div class="spacer"></div><label for="theme">配色</label><select id="theme" aria-label="配色"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select><span class="dim" id="viewer"></span><a href="/">← 返回查询</a><button id="logout">退出</button></nav><div id="error" role="alert"></div>
+<nav><img src="/assets/laicha.svg" width="26" alt=""><b>来查</b><div class="spacer"></div><label for="theme">配色</label><select id="theme" aria-label="配色"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select><span class="dim" id="viewer"></span><a href="/?v=__APP_VERSION__">← 返回查询</a><button id="logout">退出</button></nav><div id="error" role="alert"></div>
 <main><div class="between"><div class="flex"><h1>后台统计</h1><small id="period"></small></div><div class="tabs" id="days"><button>今天</button><button class="on">近 7 天</button><button>近 30 天</button><button>自定义</button></div></div>
 <div id="custom" class="flex" hidden><input type="date" id="start" aria-label="开始日期">至<input type="date" id="end" aria-label="结束日期"><button id="apply" class="primary">应用</button><small id="msg"></small></div>
 <section id="summary"></section>

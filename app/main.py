@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 import asyncio
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Response
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from app.api.routes import router
 from app.api.mcp import router as mcp_router
@@ -16,6 +16,17 @@ from app.api.usage_routes import router as usage_router
 from app.core.config import get_settings
 from app.database import SessionLocal, init_db
 from app.services.auth import SessionPrincipal, bootstrap_superadmin
+from app.version import VERSION
+
+
+def _page(request: Request, filename: str) -> Response:
+    headers = {"Cache-Control": "no-store"}
+    if request.query_params.getlist("v") != [VERSION]:
+        # Keep the estimate ID and any other parameters on the same origin.
+        target = request.url.include_query_params(v=VERSION)
+        return RedirectResponse(f"{target.path}?{target.query}", status_code=307, headers=headers)
+    html = (Path(__file__).parent / "web" / filename).read_text(encoding="utf-8")
+    return HTMLResponse(html.replace("__APP_VERSION__", VERSION), headers=headers)
 
 
 @asynccontextmanager
@@ -36,7 +47,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="来查", version="0.2.7", lifespan=lifespan)
+    app = FastAPI(title="来查", version=VERSION, lifespan=lifespan)
     app.include_router(chatgpt_router)
     app.include_router(mcp_router)
     app.include_router(auth_router)
@@ -57,8 +68,8 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(Path(__file__).parent / "web" / "index.html", headers={"Cache-Control":"no-store"})
+    def index(request: Request) -> Response:
+        return _page(request, "index.html")
 
     @app.get("/assets/dm-sans.woff2", include_in_schema=False)
     def dm_sans() -> FileResponse:
@@ -77,9 +88,10 @@ def create_app() -> FastAPI:
 
     @app.get("/admin/usage", include_in_schema=False)
     def usage_page(
+        request: Request,
         _: SessionPrincipal = Depends(get_current_user),
-    ) -> FileResponse:
-        return FileResponse(Path(__file__).parent / "web" / "usage.html", headers={"Cache-Control":"no-store"})
+    ) -> Response:
+        return _page(request, "usage.html")
 
     return app
 

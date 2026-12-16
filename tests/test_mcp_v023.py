@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.api import mcp, usage_routes
+from app.version import VERSION
 from app.api.auth_routes import get_current_user
 from app.core.config import Settings
 from app.database import Base, get_db
@@ -212,7 +213,7 @@ def test_protocol_and_expiration(env):
     def rpc(method):
         return client.post("/mcp",headers={"Authorization":"Bearer 1"},
                            json={"jsonrpc":"2.0","method":method,"id":1}).json()["result"]
-    assert rpc("initialize")["serverInfo"]["version"]=="0.2.7"
+    assert rpc("initialize")["serverInfo"]["version"]==VERSION
     assert len(rpc("tools/list")["tools"])==6
     args=dict(BASE,date_range={"start":"2025-02-01","end":"2025-02-08"})
     assert "error" in call(EST,args)

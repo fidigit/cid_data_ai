@@ -7,6 +7,7 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import UserAccount, UserRole
 from app.services.auth import hash_password
+from app.version import VERSION
 
 
 def test_login_cookie_and_admin_role_enforcement() -> None:
@@ -37,6 +38,12 @@ def test_login_cookie_and_admin_role_enforcement() -> None:
         with TestClient(app) as client:
             unauthenticated = client.get("/api/v1/auth/me")
             assert unauthenticated.status_code == 401
+            assert client.get(f"/admin/usage?v={VERSION}").status_code == 401
+            review = client.get("/?mcp=example&v=old")
+            assert review.url.params["mcp"] == "example"
+            assert review.url.params["v"] == VERSION
+            assert f'href="/admin/usage?v={VERSION}"' in review.text
+            assert "__APP_VERSION__" not in review.text
 
             member_login = client.post(
                 "/api/v1/auth/login",
@@ -45,6 +52,14 @@ def test_login_cookie_and_admin_role_enforcement() -> None:
             assert member_login.status_code == 200
             assert client.get("/api/v1/auth/me").json()["username"] == "member01"
             page = client.get("/admin/usage")
+            assert len(page.history) == 1
+            assert page.history[0].headers["cache-control"] == "no-store"
+            assert page.url.params["v"] == VERSION
+            assert f'href="/?v={VERSION}"' in page.text
+            assert "__APP_VERSION__" not in page.text
+            outdated = client.get("/admin/usage?v=old", follow_redirects=False)
+            assert outdated.status_code == 307
+            assert outdated.headers["location"] == f"/admin/usage?v={VERSION}"
             assert page.status_code == 200 and 'id="matrix"' in page.text
             assert "no-store" in page.headers["cache-control"]
             assert client.get("/admin.html").status_code == 404
