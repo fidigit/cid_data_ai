@@ -112,6 +112,8 @@ def test_twenty(env):
     assert report["users"][0]["query_count"]==report["users"][0]["mcp_count"]==1
     assert report["users"][0]["consumed_amount_cny"]==0
     assert report["users"][0]["mcp_amount_cny"]==1
+    assert sum(day["queries"] for day in report["daily"]) == 1
+    assert sum(day["amount"] for day in report["daily"]) == 1
     assert client.get("/api/v1/admin/queries/"+job["job_id"]+"/sql").json()["aggregation_sql"]==fake.calls[0]
 
 
@@ -210,7 +212,7 @@ def test_protocol_and_expiration(env):
     def rpc(method):
         return client.post("/mcp",headers={"Authorization":"Bearer 1"},
                            json={"jsonrpc":"2.0","method":method,"id":1}).json()["result"]
-    assert rpc("initialize")["serverInfo"]["version"]=="0.2.6"
+    assert rpc("initialize")["serverInfo"]["version"]=="0.2.7"
     assert len(rpc("tools/list")["tools"])==6
     args=dict(BASE,date_range={"start":"2025-02-01","end":"2025-02-08"})
     assert "error" in call(EST,args)

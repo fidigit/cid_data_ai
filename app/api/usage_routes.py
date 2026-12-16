@@ -76,7 +76,18 @@ class RecentQueryRow(BaseModel):
     value_filters: list[dict[str, Any]]
 
 
+class UsageDay(BaseModel):
+    username: str
+    day: date
+    queries: int
+    visits: int
+    estimates: int
+    exports: int
+    amount: float
+
+
 class AdminUsageResponse(BaseModel):
+    daily: list[UsageDay]
     mcp_limit: float = 0
     viewer: str
     can_manage: bool
@@ -138,6 +149,7 @@ def admin_usage(
     db: Session = Depends(get_db),
     limit: int = Query(default=100, ge=1, le=500),
     query_limit: int = Query(default=100, ge=1, le=1000),
+    heat_days: int = Query(default=0, ge=0, le=90),
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
 ) -> AdminUsageResponse:
@@ -153,6 +165,7 @@ def admin_usage(
             db,
             recent_limit=limit,
             recent_query_limit=query_limit,
+            heat_days=heat_days,
             start_date=selected_start,
             end_date=selected_end,
             timezone=settings.timezone,

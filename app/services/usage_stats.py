@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 import json
 from zoneinfo import ZoneInfo
 
@@ -173,6 +173,7 @@ def build_admin_usage_report(
     *,
     recent_limit: int = 100,
     recent_query_limit: int = 100,
+    heat_days: int = 0,
     start_date: date | None = None,
     end_date: date | None = None,
     timezone: str = "Asia/Shanghai",
@@ -191,7 +192,9 @@ def build_admin_usage_report(
         )
     visits = list(db.scalars(visits_statement))
     events = list(db.scalars(events_statement))
-    query_counts_statement = select(QueryJob.requester_id, func.count(QueryJob.id)).where(
+    # Count jobs, not submit/retry events. Never derive the heatmap from the
+    # truncated list of recent SQL records.
+    query_counts_statement = select(QueryJob.requester_id, QueryJob.created_at).where(
         QueryJob.source.in_(("web", "mcp"))
     )
     recent_queries_statement = (
@@ -202,16 +205,40 @@ def build_admin_usage_report(
     if start_date and end_date:
         start, _ = _utc_day_bounds(start_date, timezone)
         _, end = _utc_day_bounds(end_date, timezone)
+        heat_start = min(start_date, end_date - timedelta(days=max(0, heat_days - 1)))
+        first, _ = _utc_day_bounds(heat_start, timezone)
         query_counts_statement = query_counts_statement.where(
-            QueryJob.created_at >= start, QueryJob.created_at <= end
+            QueryJob.created_at >= first, QueryJob.created_at <= end
         )
         recent_queries_statement = recent_queries_statement.where(
             QueryJob.created_at >= start, QueryJob.created_at <= end
         )
-    query_counts = {
-        username: count
-        for username, count in db.execute(query_counts_statement.group_by(QueryJob.requester_id))
-    }
+    zone = ZoneInfo(timezone)
+    accounts = {u.id: u.username for u in users}
+    daily = defaultdict(lambda: dict(queries=0, visits=0, estimates=0, exports=0, amount=0.0))
+    query_counts = defaultdict(int)
+    for username, created in db.execute(query_counts_statement):
+        day = _as_utc(created).astimezone(zone).date()
+        daily[username, day]["queries"] += 1
+        if not start_date or day >= start_date:
+            query_counts[username] += 1
+
+    def add_event(uid, stamp, kind, amount):
+        row = daily[accounts[uid], _as_utc(stamp).astimezone(zone).date()]
+        if kind in ("cost_estimate", "mcp_estimate"):
+            row["estimates"] += 1
+        if kind in ("export_click", "mcp_submit"):
+            row["exports"] += int(kind == "export_click")
+            row["amount"] = round(row["amount"] + float(amount or 0), 4)
+
+    if start_date and end_date and first < start:
+        prior = select(UsageEvent.user_id, UsageEvent.occurred_at, UsageEvent.event_type,
+                       UsageEvent.amount_cny).where(
+            UsageEvent.occurred_at >= first, UsageEvent.occurred_at < start,
+            UsageEvent.event_type.in_(("export_click", "mcp_submit")))
+        for entry in db.execute(prior):
+            if entry.user_id in accounts:
+                add_event(*entry)
     recent_query_rows = db.execute(
         recent_queries_statement.order_by(QueryJob.created_at.desc(), QueryJob.id.desc())
         .limit(max(1, min(1000, recent_query_limit)))
@@ -220,8 +247,12 @@ def build_admin_usage_report(
     events_by_user: dict[int, list[UsageEvent]] = defaultdict(list)
     for visit in visits:
         visits_by_user[visit.user_id].append(visit)
+        if visit.user_id in accounts:
+            daily[accounts[visit.user_id], _as_utc(visit.started_at).astimezone(zone).date()]["visits"] += 1
     for event in events:
         events_by_user[event.user_id].append(event)
+        if event.user_id in accounts:
+            add_event(event.user_id, event.occurred_at, event.event_type, event.amount_cny)
 
     user_rows: list[dict[str, object]] = []
     for user in users:
@@ -259,6 +290,7 @@ def build_admin_usage_report(
 
     return {
         "generated_at": utcnow(),
+        "daily": [dict(username=name, day=day, **values) for (name, day), values in daily.items()],
         "daily_user_limit_cny": get_daily_user_limit(db),
         "mcp_limit": (db.scalar(select(McpPolicy.daily_units).filter_by(id=1)) or 0)/10000,
         "users": user_rows,

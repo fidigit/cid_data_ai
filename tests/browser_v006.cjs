@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
       return route.fulfill({json:{id:'preview'}});
     });
     await page.goto('http://preview.local/');await page.locator('#appShell').waitFor({state:'visible'});
-    await page.locator('#switchView').click();
+    await page.evaluate(()=>document.body.classList.remove('modern')); // archived layout, test only
     fs.mkdirSync('outputs/v006-preview',{recursive:true});
     await page.locator('#valueSummary').click();
     await page.locator('[data-value="value4"]').click();

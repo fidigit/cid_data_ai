@@ -71,6 +71,7 @@ def test_usage_report_aggregates_per_user() -> None:
         assert row["cost_estimate_count"] == 1
         assert row["export_count"] == 1
         assert row["consumed_amount_cny"] == 1.25
+        assert sum(day["amount"] for day in report["daily"]) == 1.25
         assert row["last_access_at"].tzinfo is not None
         assert report["recent_visits"][0]["started_at"].tzinfo is not None
 
@@ -101,9 +102,12 @@ def test_admin_usage_counts_submitted_queries_and_limits_filter_history() -> Non
 
         report = build_admin_usage_report(
             db, start_date=now.date(), end_date=now.date(),
-            timezone="UTC", recent_query_limit=1,
+            timezone="UTC", recent_query_limit=1, heat_days=30,
         )
         assert report["users"][0]["query_count"] == 2
+        assert {row["day"]:row["queries"] for row in report["daily"]} == {
+            now.date():2, now.date()-timedelta(days=4):1
+        }
         assert len(report["recent_queries"]) == 1
         query = report["recent_queries"][0]
         assert query["username"] == "member01"

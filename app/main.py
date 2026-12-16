@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="来查", version="0.2.6", lifespan=lifespan)
+    app = FastAPI(title="来查", version="0.2.7", lifespan=lifespan)
     app.include_router(chatgpt_router)
     app.include_router(mcp_router)
     app.include_router(auth_router)
@@ -58,7 +58,7 @@ def create_app() -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
-        return FileResponse(Path(__file__).parent / "web" / "index.html")
+        return FileResponse(Path(__file__).parent / "web" / "index.html", headers={"Cache-Control":"no-store"})
 
     @app.get("/assets/dm-sans.woff2", include_in_schema=False)
     def dm_sans() -> FileResponse:
@@ -79,7 +79,7 @@ def create_app() -> FastAPI:
     def usage_page(
         _: SessionPrincipal = Depends(get_current_user),
     ) -> FileResponse:
-        return FileResponse(Path(__file__).parent / "web" / "admin.html")
+        return FileResponse(Path(__file__).parent / "web" / "usage.html", headers={"Cache-Control":"no-store"})
 
     return app
 

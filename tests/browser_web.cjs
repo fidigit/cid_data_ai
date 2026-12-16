@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     });
     await page.goto('http://preview.local/');
     await page.locator('#appShell').waitFor({state:'visible'});
-    await page.locator('#switchView').click();
+    await page.evaluate(()=>document.body.classList.remove('modern')); // archived layout, test only
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('#sysOptions').isVisible(),true);
     await page.locator('#sysOptions input[value="android"]').uncheck();

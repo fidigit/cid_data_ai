@@ -1404,7 +1404,6 @@
     @media(max-width:480px){#valueFilterDialog {padding:16px;}.condition-row {grid-template-columns:112px minmax(0,1fr) 30px;gap:6px;}#valueFilterDialog select,#valueFilterDialog input {padding:9px 6px;}#valueFilterDialog footer button {padding:0 10px;}}
       .topbar .switch-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;margin-left:10px;color:#9bf2c7;border:1px solid #52856c;background:#10241b;border-radius:3px;text-decoration:none;font:12px Consolas,monospace;white-space:nowrap}.switch-link:hover,.switch-link:focus-visible{background:#9bf2c7;color:#08120d}.topbar{flex-wrap:wrap}.topbar #userChip{display:inline-flex}.topbar button.chip{background:none;color:inherit;cursor:pointer}.limit-form[hidden],section[hidden]{display:none!important}
 body:not(.modern) :is(.tools,.modern-only,#chips,#dates,#sum){display:none!important}
-#switchView{cursor:pointer;min-width:0;min-height:34px}
 body.modern button{min-width:0}
 body.modern button:not(:disabled):hover{transform:none}
 body.modern #appShell .topbar button:hover{color:var(--mint);background:var(--wash)}
@@ -1610,13 +1609,12 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         <div class="brand">
           <img src="/assets/laicha.svg" width="24" height="24" alt="">
           <strong style="font-size:18px">来查</strong>
-          <small style="font-weight:normal; opacity:.7">v0.2.6</small>
+          <small style="font-weight:normal; opacity:.7">v0.2.7</small>
         </div>
         <div class="topbar-spacer"></div>
         <div class="tools"><label>配色<select aria-label="配色" id="theme"><option>松墨</option><option selected>月白</option><option>燕麦</option><option>深海</option><option>藤灰</option></select></label></div>
         <span class="status-chip" id="userChip">USER · —</span>
         <a class="switch-link" href="/admin/usage"><svg width="16" height="14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 13H15M4 10V6M8 10V1M12 10V4"/></svg>后台统计</a>
-        <button type="button" id="switchView" class="switch-link">切换旧版</button>
         <button class="topbar-action" id="logoutButton" type="button">退出</button>
       </nav>
       <section id="chatgptConnect" class="workflow-card" hidden style="padding:24px;line-height:1.8;max-width:680px;margin:7vh auto">
@@ -2690,21 +2688,17 @@ body:not(.modern) :is(.symbol,#emptyStats){display:none}
         }
       });
 
-      // Presentation only: both layouts share the existing controls, credentials and poller.
+      // Keep the underlying legacy controls, but expose only the modern layout.
       const modernView = (() => {
         const $ = id => document.getElementById(id);
         function appearance() {
-          const modern = document.body.classList.contains('modern');
-          document.body.dataset.p = modern ? $('theme').selectedIndex : '';
-          $('switchView').textContent = modern ? '切换旧版' : '切换新版';
+          document.body.dataset.p = $('theme').selectedIndex;
+          try { localStorage.setItem('laicha.theme', document.body.dataset.p); } catch {}
         }
-        $('switchView').onclick = () => {
-          queryDateRange.close();
-          hideValueTooltip();
-          document.body.classList.toggle('modern');
-          appearance();
-          sync();
-        };
+        try {
+          const savedTheme = localStorage.getItem('laicha.theme');
+          if (/^[0-4]$/.test(savedTheme)) $('theme').selectedIndex = Number(savedTheme);
+        } catch {}
         $('theme').onchange = appearance;
         appearance();
         function sync() {

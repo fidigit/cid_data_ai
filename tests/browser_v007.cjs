@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
       return route.fulfill({json:{id:'preview'}});
     });
     await page.goto('http://preview.local/');await page.locator('#appShell').waitFor({state:'visible'});
-    await page.locator('#switchView').click(); // regression coverage for the legacy layout
+    await page.evaluate(()=>document.body.classList.remove('modern')); // archived layout, test only
     const layout=await page.evaluate(()=>{
       const rect=id=>document.querySelector(id).getBoundingClientRect();
       return {event:rect('.event-section').toJSON(),date:rect('.date-section').toJSON(),main:rect('.query-main').toJSON(),filters:rect('#clientFilters').toJSON(),log:rect('.log-type-control').toJSON(),analyticsAfterRecent:document.querySelector('.recent-panel').compareDocumentPosition(document.querySelector('#analyticsPanel'))&Node.DOCUMENT_POSITION_FOLLOWING,guideCount:document.querySelectorAll('.guide-card').length};

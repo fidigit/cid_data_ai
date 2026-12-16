@@ -44,7 +44,13 @@ def test_login_cookie_and_admin_role_enforcement() -> None:
             )
             assert member_login.status_code == 200
             assert client.get("/api/v1/auth/me").json()["username"] == "member01"
-            assert client.get("/admin/usage").status_code == 200
+            page = client.get("/admin/usage")
+            assert page.status_code == 200 and 'id="matrix"' in page.text
+            assert "no-store" in page.headers["cache-control"]
+            assert client.get("/admin.html").status_code == 404
+            assert client.get("/admin/usage/legacy").status_code == 404
+            frontend = client.get("/?view=legacy").text
+            assert 'class="modern"' in frontend and 'id="switchView"' not in frontend
             usage = client.get("/api/v1/admin/usage").json()
             assert not usage["can_manage"] and usage["recent_visits"] == []
             assert client.get("/api/v1/admin/queries/unknown/sql").status_code == 404

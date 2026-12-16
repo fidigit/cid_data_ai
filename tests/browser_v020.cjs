@@ -32,7 +32,7 @@ const assert=require('node:assert/strict');
 
     await page.goto('http://preview.local/');
     const click=id=>page.locator(id).click();
-    const flip=()=>click('#switchView');
+    assert.equal(await page.locator('#switchView').count(),0);
     await page.locator('#appShell').waitFor({state:'visible'});
     assert.equal(await page.locator('#theme').inputValue(),'月白');
     assert.equal(await page.locator('#font').count(),0);
@@ -60,20 +60,20 @@ const assert=require('node:assert/strict');
     await page.screenshot({path:'outputs/v020/editor.png'});
     await click('[data-act="13"]');
     await click('#estimateButton');
-    await flip();releaseEstimate();
+    releaseEstimate();
     await page.waitForFunction(()=>!document.querySelector('#submitButton').disabled);
-    await flip();
+
     await page.screenshot({path:'outputs/v020/new.png',fullPage:true});
     assert.equal(estimate.filters.value_filters.length,2);
     assert.deepEqual(estimate.filters.value_filters[0].connectors,['or']);
     assert.equal(Date.parse(estimate.end_date)-Date.parse(estimate.start_date),172800000);
     await page.evaluate(()=>{for(let i=0;i<20;i++){
-      document.querySelector('#switchView').click();
+      document.querySelector('#theme').selectedIndex=i%5;
       document.querySelector('#submitButton').click();
     }});
-    await flip();releaseJob();
+    releaseJob();
     await page.locator('#result a').waitFor();
-    await flip();
+
     await page.waitForEvent('download',{timeout:4000}).catch(()=>{});
     assert.deepEqual(submit,{...estimate,estimate_token:'mock'});
     assert.deepEqual([estimates,requests,downloads],[1,1,1]);
@@ -90,9 +90,9 @@ const assert=require('node:assert/strict');
     await click('[data-log-type="web"]');
     assert.equal(await page.locator('#chips').isVisible(),false);
     await page.fill('#question','70081134');
-    await flip();
+
     assert.equal(await page.locator('#question').inputValue(),'70081134');
-    await flip();
+
     await click('[data-log-type="client"]');
     assert.equal(await page.locator('#chips button').count(),2);
     await click('#resetView');
@@ -128,21 +128,51 @@ const assert=require('node:assert/strict');
     await click('#mcpApprove');
     await page.waitForSelector('#mcpApprove',{state:'hidden'});
     assert.deepEqual([approvals,estimates,requests],[1,1,1]);
-    await page.route('**/admin/usage',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('app/web/admin.html','utf8')}));
-    await page.route('**/api/v1/admin/usage?*',route=>route.fulfill({json:{
-      can_manage:true,viewer:'preview',mcp_limit:100,users:[],recent_visits:[],recent_queries:[]}}));
-    await page.goto('http://preview.local/admin/usage');
-    await page.waitForSelector('#mcpLimit');
+    await page.route('**/admin/usage',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('app/web/usage.html','utf8')}));
+    let admin=true;
+    await page.route('**/api/v1/admin/usage?*',route=>{
+      const day=new URL(route.request().url()).searchParams.get('end_date');
+      return route.fulfill({json:{can_manage:admin,viewer:'preview',mcp_limit:100,daily_user_limit_cny:50,
+        generated_at:new Date().toISOString(),recent_visits:[],
+        users:[{username:'demo',query_count:3,mcp_count:1,consumed_amount_cny:2,mcp_amount_cny:1,
+          active_days:1,page_views:1,export_count:2,cost_estimate_count:4}],
+        daily:[{username:'demo',day,queries:3,amount:3,visits:1,estimates:4,exports:2}],
+        recent_queries:[{username:'demo',source:'web',event_codes:['160036'],status:'succeeded',job_id:'x'}]}});
+    });
+    await page.route('**/api/v1/admin/queries/x/sql',route=>route.fulfill({json:{aggregation_sql:'SELECT 1'}}));
+    await click('a[href="/admin/usage"]');
+    await page.waitForSelector('.cell');
+    assert.equal(await page.locator('.cell').count(),30);
+    await click('#heatMetric button:last-child');
+    assert.match(await page.innerText('.total:not(.date)'),/3\.00/);
+    await click('#edit');
     assert.equal(await page.inputValue('#mcpLimit'),'100');
+    await click('#view button:nth-child(2)');
+    await click('summary');
+    await page.waitForSelector('pre');
+    assert.equal(await page.innerText('pre'),'SELECT 1');
     assert.equal(await page.innerText('#error'),'');
-    await page.screenshot({path:'outputs/v022/mcp-admin.png'});
+    admin=false;
+    await page.reload();
+    await page.waitForSelector('.cell');
+    assert.ok(await page.locator('#edit').isHidden());
+    assert.ok(await page.locator('#visits').isHidden());
+    await page.setViewportSize({width:390,height:840});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await click('a[href="/"]');
+    await page.waitForSelector('#clientEventCode');
+    assert.deepEqual([estimates,requests,downloads],[1,1,1]);
     assert.deepEqual(errors,[]);
     await page.route('**/oauth/policy',route=>route.fulfill({json:{enabled:true,policy:'aggregate'}}));
+    // Simulate the external OAuth redirect, not a same-page fragment change.
+    await page.goto('about:blank');
+    // Simulate the external OAuth redirect, not a same-page fragment change.
+    await page.goto('about:blank');
     await page.goto('http://preview.local/#chatgpt=scope=laicha.query');
     await page.waitForSelector('#chatgptAllow');
     assert.match(await page.innerText('#chatgptScope'),/preview.*PV/);
     assert.ok(await page.locator('#estimateButton').isHidden());
     await page.screenshot({path:'outputs/v022/chatgpt.png'});
-    console.log('PASS v0.2.6: OAuth consent, 20 switches, one estimate, one submit, one download');
+    console.log('PASS v0.2.7: OAuth consent, modern navigation, heatmap, SQL, one estimate, one submit, one download');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
